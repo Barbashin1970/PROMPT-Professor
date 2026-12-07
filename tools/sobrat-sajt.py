@@ -354,7 +354,8 @@ def sobrat_docx(title, tekst, vyhod):
 
 # ── Видео ─────────────────────────────────────────────────────────────────────
 # В шапке конспекта: video: <ссылка> — или несколько ссылок через « | » (части лекции).
-# video_drive: столько же ссылок на те же части в Google Диске — получается выбор площадки.
+# video_drive: столько же ссылок на те же части в Google Диске — выбор с встроенным плеером.
+# video_yandex: то же для Яндекс Диска — альтернатива открывается в новой вкладке.
 # slajdy_url: внешняя презентация; slajdy: локальный PDF в site/.
 # Яндекс Диск кода для встраивания не даёт и на чужих страницах показывает проверку
 # «не робот», поэтому его ссылка — кнопка, видео открывается рядом с сайтом.
@@ -373,32 +374,37 @@ def vstraivanie(url):
     return None
 
 
-def blok_video_uroka(pole, pole_drive=""):
+def blok_video_uroka(pole, pole_drive="", pole_yandex=""):
     ssylki = [s.strip() for s in pole.split("|") if s.strip()]
-    ssylki_drive = [s.strip() for s in pole_drive.split("|") if s.strip()]
+    pole_alt = pole_yandex or pole_drive
+    tip_alt = "yandex" if pole_yandex else "drive"
+    nazvanie_alt = "Яндекс Диск" if pole_yandex else "Google Диск"
+    ssylki_alt = [s.strip() for s in pole_alt.split("|") if s.strip()]
     if not ssylki:
         return ""
-    if ssylki_drive and len(ssylki_drive) != len(ssylki):
-        zamechanie("video_drive: число частей не совпадает с video")
+    if ssylki_alt and len(ssylki_alt) != len(ssylki):
+        zamechanie(f"video_{tip_alt}: число частей не совпадает с video")
     bloki = []
     for nomer, url in enumerate(ssylki, 1):
         chast = f"Часть {nomer}" if len(ssylki) > 1 else "Видео лекции"
         kod = vstraivanie(url)
-        url_drive = ssylki_drive[nomer - 1] if nomer <= len(ssylki_drive) else ""
-        kod_drive = vstraivanie(url_drive) if url_drive else None
-        if kod and "rutube.ru/play/embed/" in kod and kod_drive and "drive.google.com/" in kod_drive:
+        url_alt = ssylki_alt[nomer - 1] if nomer <= len(ssylki_alt) else ""
+        kod_alt = (vstraivanie(url_alt) or "") if url_alt else ""
+        est_para = kod and "rutube.ru/play/embed/" in kod and url_alt and (
+            tip_alt == "yandex" or (kod_alt and "drive.google.com/" in kod_alt))
+        if est_para:
             zag = f"Видео лекции, {chast.lower()}"
             bloki.append(
                 f'<section class="video-chast" data-video-vybor '
-                f'data-video-embed-rutube="{html.escape(kod)}" data-video-embed-drive="{html.escape(kod_drive)}" '
-                f'data-video-url-rutube="{html.escape(url)}" data-video-url-drive="{html.escape(url_drive)}" '
+                f'data-video-embed-rutube="{html.escape(kod)}" data-video-embed-{tip_alt}="{html.escape(kod_alt)}" '
+                f'data-video-url-rutube="{html.escape(url)}" data-video-url-{tip_alt}="{html.escape(url_alt)}" '
                 f'data-video-title="{html.escape(zag)}">'
                 f'<div class="video-chast__head"><h3>{chast}</h3>'
                 f'<div class="video-vybor" role="group" aria-label="Площадка: {chast}">'
                 f'<a class="video-vybor__variant is-active" href="{html.escape(url)}" target="_blank" '
                 f'rel="noopener noreferrer" data-video-variant="rutube">RuTube</a>'
-                f'<a class="video-vybor__variant" href="{html.escape(url_drive)}" target="_blank" '
-                f'rel="noopener noreferrer" data-video-variant="drive">Google Диск</a></div></div>'
+                f'<a class="video-vybor__variant" href="{html.escape(url_alt)}" target="_blank" '
+                f'rel="noopener noreferrer" data-video-variant="{tip_alt}">{nazvanie_alt}</a></div></div>'
                 f'<div class="video video--player"><iframe src="{html.escape(kod)}" title="{html.escape(zag)} — RuTube" '
                 f'data-video-player style="width:100%;height:100%;border:0" '
                 f'allow="clipboard-write; autoplay; encrypted-media; fullscreen; picture-in-picture" '
@@ -425,11 +431,15 @@ def blok_video_uroka(pole, pole_drive=""):
     if not bloki:
         return ""
     vybor = any("data-video-vybor" in blok for blok in bloki)
-    podpis = ("Площадку можно выбрать — содержание одинаковое. Здесь — встроенный плеер, "
-              "по ссылке под ним — просмотр в новой вкладке.") if vybor else ""
+    if not vybor:
+        return "\n".join(bloki)
+    if pole_yandex:
+        podpis = "RuTube — смотрите прямо здесь. Яндекс Диск — открывается в новой вкладке."
+    else:
+        podpis = ("Площадку можно выбрать — содержание одинаковое. Здесь — встроенный плеер, "
+                  "по ссылке под ним — просмотр в новой вкладке.")
     return (f'<section class="video-uroka" aria-labelledby="video-uroka"><h2 id="video-uroka">Видео лекции</h2>'
-            f'<p class="video-uroka__lead">{podpis}</p>{"".join(bloki)}</section>' if podpis
-            else "\n".join(bloki))
+            f'<p class="video-uroka__lead">{podpis}</p>{"".join(bloki)}</section>')
 
 
 # ── Уроки ─────────────────────────────────────────────────────────────────────
@@ -463,7 +473,8 @@ def sobrat_uroki(vse_promty):
 
         zagolovok = re.sub(r"^(Лекция \d+|Бонусный урок(?: \d+)?)\.\s*", "", meta.get("title", slug))
 
-        blok_video = blok_video_uroka(meta.get("video", ""), meta.get("video_drive", ""))
+        blok_video = blok_video_uroka(meta.get("video", ""), meta.get("video_drive", ""),
+                                      meta.get("video_yandex", ""))
 
         skachat = []
         slajdy = meta.get("slajdy", "")
@@ -474,8 +485,9 @@ def sobrat_uroki(vse_promty):
                            f'<span class="dl__meta">PDF, {razmer_faila(SITE / slajdy.lstrip("/"))}</span>'
                            f'<a class="btn btn--small" href="{slajdy}" download>Скачать</a></div>')
         if slajdy_url:
+            tip_prezentacii = "Google Презентация" if "docs.google.com/presentation/" in slajdy_url else "PDF · Google Диск"
             skachat.append(f'<div class="dl"><span class="dl__name">Презентация занятия</span>'
-                           f'<span class="dl__meta">PDF · Google Диск</span>'
+                           f'<span class="dl__meta">{tip_prezentacii}</span>'
                            f'<a class="btn btn--small ext" href="{html.escape(slajdy_url)}" target="_blank" '
                            f'rel="noopener noreferrer" data-ryadom>Открыть</a></div>')
         docx = SITE / "files" / f"konspekt-{slug}.docx"
@@ -731,7 +743,7 @@ def sobrat_glavnuyu(uroki, dannye, primer_prompta):
 <section class="section">
   <h2>Как проходить курс</h2>
   <div class="card-grid">
-    <div class="card"><p class="num">Шаг 1</p><h3>Смотрите и читайте</h3><p>Конспект с примерами и промптами — на странице лекции, его можно скачать в DOCX. Видео первых двух занятий и презентации — там же; все видео лекций — на сайте НГУ.</p></div>
+    <div class="card"><p class="num">Шаг 1</p><h3>Смотрите и читайте</h3><p>Конспект с примерами и промптами — на странице лекции, его можно скачать в DOCX. Видео всех трёх занятий и презентации — там же; выбор — RuTube или Яндекс Диск.</p></div>
     <div class="card"><p class="num">Шаг 2</p><h3>Пробуйте промпты</h3><p>«Открыть в…» копирует промпт и открывает нейросеть в новой вкладке — вкладка курса остаётся открытой.</p></div>
     <div class="card"><p class="num">Шаг 3</p><h3>Практика и самопроверка</h3><p>После лекции — <a href="/praktika/">самостоятельная практика</a> для себя, сдавать ничего не нужно. Проверьте себя в тестах <a href="/test/">среднего уровня</a> и <a href="/test/prodvinutyj/">повышенной сложности</a> и в <a href="/lekciya-1/#samodiagnostika">самодиагностике по Адизесу</a>. Зачёт — на сайте НГУ: итоговый тест из 10 вопросов.</p></div>
   </div>

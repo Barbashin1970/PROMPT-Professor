@@ -564,15 +564,15 @@
     window.addEventListener('pageshow', function () { zakryt(false); });
   }
 
-  /* Выбор площадки видео. Без скрипта варианты — обычные внешние ссылки; со скриптом они
-     меняют встроенный плеер у всех частей. Отдельная ссылка под плеером всегда открывает
-     выбранное видео в новой вкладке. Смена src останавливает прежний плеер. */
+  /* Выбор площадки видео. Встраиваемые варианты меняют плеер у всех частей и запоминаются;
+     Яндекс Диск остаётся прямой ссылкой в новой вкладке — своего кода встраивания у него нет.
+     Без скрипта все варианты работают как обычные внешние ссылки. */
   function postavitVyborVideo() {
     var bloki = Array.prototype.slice.call(document.querySelectorAll('[data-video-vybor]'));
     if (!bloki.length) return;
     var KLYUCH_VIDEO = 'kurs-ii:video-ploshchadka';
-    var nazvaniya = { rutube: 'RuTube', drive: 'Google Диск' };
-    var mesta = { rutube: 'на RuTube', drive: 'на Google Диске' };
+    var nazvaniya = { rutube: 'RuTube', drive: 'Google Диск', yandex: 'Яндекс Диск' };
+    var mesta = { rutube: 'на RuTube', drive: 'на Google Диске', yandex: 'на Яндекс Диске' };
 
     function prochitatPloshchadku() {
       try {
@@ -592,7 +592,14 @@
       var podpis = otkryt.querySelector('[data-video-open-label]');
       if (podpis) podpis.textContent = 'Открыть ' + mesta[ploshchadka];
       Array.prototype.forEach.call(blok.querySelectorAll('[data-video-variant]'), function (variant) {
-        var aktiven = variant.getAttribute('data-video-variant') === ploshchadka;
+        var imya = variant.getAttribute('data-video-variant');
+        if (!blok.getAttribute('data-video-embed-' + imya)) {
+          variant.removeAttribute('role');
+          variant.removeAttribute('aria-pressed');
+          variant.classList.remove('is-active');
+          return;
+        }
+        var aktiven = imya === ploshchadka;
         variant.setAttribute('role', 'button');
         variant.setAttribute('aria-pressed', aktiven ? 'true' : 'false');
         variant.classList.toggle('is-active', aktiven);
@@ -611,8 +618,10 @@
       Array.prototype.forEach.call(blok.querySelectorAll('[data-video-variant]'), function (variant) {
         variant.addEventListener('click', function (e) {
           if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          var ploshchadka = variant.getAttribute('data-video-variant');
+          if (!blok.getAttribute('data-video-embed-' + ploshchadka)) return;
           e.preventDefault();
-          vybrat(variant.getAttribute('data-video-variant'), true);
+          vybrat(ploshchadka, true);
         });
       });
     });

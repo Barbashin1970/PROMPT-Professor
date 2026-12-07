@@ -6,7 +6,7 @@ slug: lekciya-1
 slajdy:
 slajdy_url: https://drive.google.com/file/d/1zqXQXkHkVHYtWhgwESix2wPEIrl1_5hv/view?usp=sharing
 video: https://rutube.ru/video/71c515b01e8d5dbda814a0787353c06d/ | https://rutube.ru/video/e1d9aa87111ad73749044ac9c92a9850/ | https://rutube.ru/video/0e37d085215e5a28e8b2c5aafcac67f6/
-video_drive: https://drive.google.com/file/d/1rT7RyTgrlqarg8l7ZhvfPnPC7SiuJepg/view?usp=drive_link | https://drive.google.com/file/d/1RhIGAddGWwQYctTF-qE1ZLPJs3VzuS0o/view?usp=drive_link | https://drive.google.com/file/d/1HhcG7Z5BeTeYcQOJ2tun2CtiuUY5bXTS/view?usp=drive_link
+video_yandex: https://disk.yandex.ru/i/se9813m0EgJB5g | https://disk.yandex.ru/i/7hrw5UiZs7bk0Q | https://disk.yandex.ru/i/h90erlRROVDwQQ
 ---
 
 Лекция о том, как устроены языковые модели, почему они уверенно ошибаются и как

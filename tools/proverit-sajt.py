@@ -25,10 +25,11 @@
      и отпечаток совпадает с файлом — иначе правка не дойдёт до тех, у кого файл в кэше.
  11. PWA: на каждой странице — manifest и иконка для iPhone; иконки manifest и список
      сохранения sw.js ведут на существующие файлы со свежими отпечатками; видео sw.js не сохраняет.
- 12. Парные video/video_drive дают одинаковое число частей, оба встроенных адреса и прямые
-     ссылки; slajdy_url попадает на страницу урока.
+ 12. Парные video/video_drive или video/video_yandex дают одинаковое число частей и прямые
+     ссылки; Яндекс не попадает в iframe; slajdy_url попадает на страницу урока.
 """
 
+import html as html_lib
 import json
 import re
 import subprocess
@@ -398,7 +399,7 @@ def proverit_pwa():
 
 
 def proverit_video():
-    """Парные видео из шапки конспекта попали в плееры со ссылками на обе площадки."""
+    """Парные видео попали на страницы; Яндекс — только ссылкой, без неработающего iframe."""
     for put in sorted(CONTENT.glob("*.md")):
         tekst = put.read_text(encoding="utf-8")
         shapka = re.match(r"^---\n(.*?)\n---\n", tekst, re.S)
@@ -406,8 +407,11 @@ def proverit_video():
             continue
         meta = dict(re.findall(r"(?m)^([A-Za-z_]+):\s*(.*)$", shapka.group(1)))
         rutube = [s.strip() for s in meta.get("video", "").split("|") if s.strip()]
+        yandex = [s.strip() for s in meta.get("video_yandex", "").split("|") if s.strip()]
         drive = [s.strip() for s in meta.get("video_drive", "").split("|") if s.strip()]
-        if not drive:
+        diski = yandex or drive
+        tip = "video_yandex" if yandex else "video_drive"
+        if not diski:
             continue
         slug = meta.get("slug", put.stem)
         stranica = SITE / slug / "index.html"
@@ -415,25 +419,32 @@ def proverit_video():
             oshibka(f"{slug}: нет страницы для проверки видео")
             continue
         html = stranica.read_text(encoding="utf-8")
-        if len(rutube) != len(drive):
-            oshibka(f"{slug}: video и video_drive содержат разное число частей")
+        if len(rutube) != len(diski):
+            oshibka(f"{slug}: video и {tip} содержат разное число частей")
             continue
         if html.count("data-video-vybor") != len(rutube):
             oshibka(f"{slug}: ожидалось {len(rutube)} блоков выбора площадки")
-        for nomer, (osnovnoe, disk) in enumerate(zip(rutube, drive), 1):
+        for nomer, (osnovnoe, disk) in enumerate(zip(rutube, diski), 1):
             id_rutube = re.search(r"rutube\.ru/video/([0-9a-f]{32})", osnovnoe)
-            id_drive = re.search(r"drive\.google\.com/file/d/([\w-]+)", disk)
-            if not id_rutube or not id_drive:
-                oshibka(f"{slug}, часть {nomer}: не читается ссылка RuTube или Google Диска")
+            if yandex:
+                id_disk = re.search(r"(?:disk\.yandex\.ru|yadi\.sk)/i/([\w-]+)", disk)
+            else:
+                id_disk = re.search(r"drive\.google\.com/file/d/([\w-]+)", disk)
+            if not id_rutube or not id_disk:
+                oshibka(f"{slug}, часть {nomer}: не читается ссылка RuTube или резервной площадки")
                 continue
-            for adres in (f"https://rutube.ru/play/embed/{id_rutube.group(1)}",
-                          f"https://drive.google.com/file/d/{id_drive.group(1)}/preview"):
+            vstroennye = [f"https://rutube.ru/play/embed/{id_rutube.group(1)}"]
+            if not yandex:
+                vstroennye.append(f"https://drive.google.com/file/d/{id_disk.group(1)}/preview")
+            for adres in vstroennye:
                 if adres not in html:
                     oshibka(f"{slug}, часть {nomer}: нет встроенного адреса {adres}")
-            if html.count(id_rutube.group(1)) < 2 or html.count(id_drive.group(1)) < 2:
+            if html.count(id_rutube.group(1)) < 2 or html.count(id_disk.group(1)) < 2:
                 oshibka(f"{slug}, часть {nomer}: нет прямой ссылки на одну из площадок")
+        if yandex and re.search(r'<iframe[^>]+src="[^"]*(?:disk\.yandex|yadi\.sk)', html):
+            oshibka(f"{slug}: Яндекс Диск попал в iframe — он должен открываться в новой вкладке")
         slajdy_url = meta.get("slajdy_url", "")
-        if slajdy_url and slajdy_url not in html:
+        if slajdy_url and html_lib.escape(slajdy_url) not in html:
             oshibka(f"{slug}: нет ссылки на внешнюю презентацию")
 
 

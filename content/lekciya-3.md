@@ -4,7 +4,9 @@ description: Как собрать своего ИИ-помощника, как 
 nomer: 3
 slug: lekciya-3
 slajdy:
-video:
+slajdy_url: https://drive.google.com/file/d/1bBn42I5IsewtwBFpkcF87w_zygBELomT/view?usp=sharing
+video: https://rutube.ru/video/24e60a6aba90e010558e0c2ae4b2bcb8/ | https://rutube.ru/video/a5e3bff06088e57153649a994dfac5a1/
+video_yandex: https://disk.yandex.ru/i/JOfvTvRec3-NuQ | https://disk.yandex.ru/i/THGT3grI4XWFNA
 ---
 
 Отправная точка неудобная: студенты пользуются ИИ, чтобы сдать вовремя, а не чтобы понять.
