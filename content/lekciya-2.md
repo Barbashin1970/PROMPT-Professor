@@ -4,7 +4,9 @@ description: Роли, ограничения, цепочки и диалоги 
 nomer: 2
 slug: lekciya-2
 slajdy:
-video:
+slajdy_url: https://drive.google.com/file/d/10IvF-c7HNYbocMgt-3eHXXBu8u-h3_sZ/view?usp=sharing
+video: https://rutube.ru/video/20e1a3688df15638290c0da9eb75a5a5/ | https://rutube.ru/video/73b426d82769495409e857dcab62b5fd/
+video_drive: https://drive.google.com/file/d/1oJYGHHb75I_cvwdFIIEytw4C7-Jmocro/view?usp=sharing | https://drive.google.com/file/d/1UpICQtelYm51JQB-LkyDxIMKwKyCcFTy/view?usp=drive_link
 ---
 
 Лекция о приёмах, которые превращают модель из генератора текста в рабочего помощника:
