@@ -25,6 +25,8 @@
      и отпечаток совпадает с файлом — иначе правка не дойдёт до тех, у кого файл в кэше.
  11. PWA: на каждой странице — manifest и иконка для iPhone; иконки manifest и список
      сохранения sw.js ведут на существующие файлы со свежими отпечатками; видео sw.js не сохраняет.
+ 12. Парные video/video_drive дают одинаковое число частей, оба встроенных адреса и прямые
+     ссылки; slajdy_url попадает на страницу урока.
 """
 
 import json
@@ -395,6 +397,46 @@ def proverit_pwa():
                 oshibka(f"{stranica.relative_to(SITE)}: нет {chto} — курс не поставить на экран «Домой»")
 
 
+def proverit_video():
+    """Парные видео из шапки конспекта попали в плееры со ссылками на обе площадки."""
+    for put in sorted(CONTENT.glob("*.md")):
+        tekst = put.read_text(encoding="utf-8")
+        shapka = re.match(r"^---\n(.*?)\n---\n", tekst, re.S)
+        if not shapka:
+            continue
+        meta = dict(re.findall(r"(?m)^([A-Za-z_]+):\s*(.*)$", shapka.group(1)))
+        rutube = [s.strip() for s in meta.get("video", "").split("|") if s.strip()]
+        drive = [s.strip() for s in meta.get("video_drive", "").split("|") if s.strip()]
+        if not drive:
+            continue
+        slug = meta.get("slug", put.stem)
+        stranica = SITE / slug / "index.html"
+        if not stranica.is_file():
+            oshibka(f"{slug}: нет страницы для проверки видео")
+            continue
+        html = stranica.read_text(encoding="utf-8")
+        if len(rutube) != len(drive):
+            oshibka(f"{slug}: video и video_drive содержат разное число частей")
+            continue
+        if html.count("data-video-vybor") != len(rutube):
+            oshibka(f"{slug}: ожидалось {len(rutube)} блоков выбора площадки")
+        for nomer, (osnovnoe, disk) in enumerate(zip(rutube, drive), 1):
+            id_rutube = re.search(r"rutube\.ru/video/([0-9a-f]{32})", osnovnoe)
+            id_drive = re.search(r"drive\.google\.com/file/d/([\w-]+)", disk)
+            if not id_rutube or not id_drive:
+                oshibka(f"{slug}, часть {nomer}: не читается ссылка RuTube или Google Диска")
+                continue
+            for adres in (f"https://rutube.ru/play/embed/{id_rutube.group(1)}",
+                          f"https://drive.google.com/file/d/{id_drive.group(1)}/preview"):
+                if adres not in html:
+                    oshibka(f"{slug}, часть {nomer}: нет встроенного адреса {adres}")
+            if html.count(id_rutube.group(1)) < 2 or html.count(id_drive.group(1)) < 2:
+                oshibka(f"{slug}, часть {nomer}: нет прямой ссылки на одну из площадок")
+        slajdy_url = meta.get("slajdy_url", "")
+        if slajdy_url and slajdy_url not in html:
+            oshibka(f"{slug}: нет ссылки на внешнюю презентацию")
+
+
 def proverit_qr():
     """Два QR-кода в подвале главной ведут на ADRES_SAJTA и ADRES_VTOROJ сборщика."""
     sborshchik = (KOREN / "tools" / "sobrat-sajt.py").read_text(encoding="utf-8")
@@ -422,6 +464,7 @@ def main():
     proverit_docx()
     proverit_versii()
     proverit_pwa()
+    proverit_video()
     proverit_qr()
     print(f"Проверено страниц: {n}, архивов навыков: {k}.")
     if oshibki:

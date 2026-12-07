@@ -11,7 +11,7 @@
    удаляется, страницы сохраняются заново. */
 'use strict';
 
-const VERSIYA = '50a52df53de9';
+const VERSIYA = '1c4a0e5c11a7';
 const KESH = 'kurs-ii-' + VERSIYA;
 const PREDZAGRUZKA = [
   "/bonus-illyustracii/",
@@ -36,8 +36,8 @@ const PREDZAGRUZKA = [
   "/assets/ikonka.svg?v=ea0e63b8",
   "/assets/qr-sajt-vtoroj.svg?v=bf7b664d",
   "/assets/qr-sajt.svg?v=27f0ac38",
-  "/assets/sajt.css?v=908f5b24",
-  "/assets/sajt.js?v=b289be79",
+  "/assets/sajt.css?v=5d370b9b",
+  "/assets/sajt.js?v=bdcde4f6",
   "/assets/servisy.js?v=7eafbabb",
   "/files/konspekt-bonus-illyustracii.docx?v=56df572d",
   "/files/konspekt-bonus-navyki.docx?v=178b59e6",

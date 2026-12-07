@@ -489,9 +489,24 @@ html.menu-otkryto .naverh { display: none; }
   background: var(--surface-2); border-radius: var(--r-card);
   display: grid; place-items: center; color: var(--label-2); text-align: center; padding: 24px;
 }
+.video--player { padding: 0; overflow: hidden; }
 .video--empty { aspect-ratio: auto; min-height: 96px; font-size: var(--t-small); }
+.video-uroka > h2 { margin-top: 0; }
+.video-uroka__lead { max-width: 62ch; }
+.video-chast { margin-top: 32px; }
+.video-chast__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.video-chast__head h3 { margin-top: 0; }
+.video-vybor { display: inline-flex; padding: 3px; background: var(--surface-2); border-radius: var(--r-control); }
+.video-vybor__variant {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: var(--tap); padding: 0 14px; border-radius: 9px;
+  color: var(--label-2); font-size: var(--t-small); font-weight: 600;
+}
+.video-vybor__variant:hover { color: var(--accent); text-decoration: none; }
+.video-vybor__variant.is-active { background: var(--surface); color: var(--accent); box-shadow: 0 0 0 1px var(--separator); }
+.video-chast__podpis { margin-top: 8px !important; font-size: var(--t-small); }
 .page-head + .layout-toc { margin-top: 24px; }
-.downloads { margin-top: 16px; }
+.downloads { margin-top: 24px; }
 
 /* ── 12. Сообщение «Скопировано» ───────────────────────────────────────────── */
 

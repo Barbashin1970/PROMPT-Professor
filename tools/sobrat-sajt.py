@@ -353,13 +353,12 @@ def sobrat_docx(title, tekst, vyhod):
 
 
 # ── Видео ─────────────────────────────────────────────────────────────────────
-# С 30.09.2026 видео и слайды на сайт не выкладываются — по запросу у автора (решение
-# автора): поле video: и slajdy: в шапке пустые, на странице — строка «по запросу».
-# Встраивание оставлено на случай, если автор решит иначе.
 # В шапке конспекта: video: <ссылка> — или несколько ссылок через « | » (части лекции).
+# video_drive: столько же ссылок на те же части в Google Диске — получается выбор площадки.
+# slajdy_url: внешняя презентация; slajdy: локальный PDF в site/.
 # Яндекс Диск кода для встраивания не даёт и на чужих страницах показывает проверку
 # «не робот», поэтому его ссылка — кнопка, видео открывается рядом с сайтом.
-# RuTube и VK Видео дают официальный плеер — его встраиваем прямо в страницу.
+# RuTube, VK Видео и Google Диск встраиваются; без JavaScript выбор площадки работает ссылками.
 
 def vstraivanie(url):
     m = re.search(r"rutube\.ru/(?:video|play/embed)/([0-9a-f]{32})", url)
@@ -368,22 +367,53 @@ def vstraivanie(url):
     m = re.search(r"(?:vkvideo\.ru|vk\.com)/video(-?\d+)_(\d+)", url)
     if m:
         return f"https://vkvideo.ru/video_ext.php?oid={m.group(1)}&id={m.group(2)}&hd=2"
+    m = re.search(r"drive\.google\.com/file/d/([\w-]+)", url)
+    if m:
+        return f"https://drive.google.com/file/d/{m.group(1)}/preview"
     return None
 
 
-def blok_video_uroka(pole):
+def blok_video_uroka(pole, pole_drive=""):
     ssylki = [s.strip() for s in pole.split("|") if s.strip()]
+    ssylki_drive = [s.strip() for s in pole_drive.split("|") if s.strip()]
     if not ssylki:
         return ""
+    if ssylki_drive and len(ssylki_drive) != len(ssylki):
+        zamechanie("video_drive: число частей не совпадает с video")
     bloki = []
     for nomer, url in enumerate(ssylki, 1):
         chast = f"Часть {nomer}" if len(ssylki) > 1 else "Видео лекции"
         kod = vstraivanie(url)
+        url_drive = ssylki_drive[nomer - 1] if nomer <= len(ssylki_drive) else ""
+        kod_drive = vstraivanie(url_drive) if url_drive else None
+        if kod and "rutube.ru/play/embed/" in kod and kod_drive and "drive.google.com/" in kod_drive:
+            zag = f"Видео лекции, {chast.lower()}"
+            bloki.append(
+                f'<section class="video-chast" data-video-vybor '
+                f'data-video-embed-rutube="{html.escape(kod)}" data-video-embed-drive="{html.escape(kod_drive)}" '
+                f'data-video-url-rutube="{html.escape(url)}" data-video-url-drive="{html.escape(url_drive)}" '
+                f'data-video-title="{html.escape(zag)}">'
+                f'<div class="video-chast__head"><h3>{chast}</h3>'
+                f'<div class="video-vybor" role="group" aria-label="Площадка: {chast}">'
+                f'<a class="video-vybor__variant is-active" href="{html.escape(url)}" target="_blank" '
+                f'rel="noopener noreferrer" data-video-variant="rutube">RuTube</a>'
+                f'<a class="video-vybor__variant" href="{html.escape(url_drive)}" target="_blank" '
+                f'rel="noopener noreferrer" data-video-variant="drive">Google Диск</a></div></div>'
+                f'<div class="video video--player"><iframe src="{html.escape(kod)}" title="{html.escape(zag)} — RuTube" '
+                f'data-video-player style="width:100%;height:100%;border:0" '
+                f'allow="clipboard-write; autoplay; encrypted-media; fullscreen; picture-in-picture" '
+                f'allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'
+                f'<p class="video-chast__podpis"><a class="ext" href="{html.escape(url)}" target="_blank" '
+                f'rel="noopener noreferrer" data-ryadom data-video-open>'
+                f'<span data-video-open-label>Открыть на RuTube</span>'
+                f'<span class="visually-hidden"> (в новой вкладке)</span></a></p></section>'
+            )
+            continue
         if kod:
-            bloki.append(f'<div class="video"><iframe src="{html.escape(kod)}" title="{chast}" '
-                         f'style="width:100%;height:100%;border:0;border-radius:inherit" '
+            bloki.append(f'<div class="video video--player"><iframe src="{html.escape(kod)}" title="{chast}" '
+                         f'style="width:100%;height:100%;border:0" '
                          f'allow="clipboard-write; autoplay; encrypted-media; fullscreen; picture-in-picture" '
-                         f'allowfullscreen loading="lazy"></iframe></div>')
+                         f'allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>')
             continue
         gde = "на Яндекс Диске" if ("disk.yandex" in url or "yadi.sk" in url) else "по ссылке"
         bloki.append(
@@ -392,7 +422,14 @@ def blok_video_uroka(pole):
             f'<a class="btn btn--small btn--primary ext" href="{html.escape(url)}" target="_blank" '
             f'rel="noopener noreferrer" data-ryadom>Смотреть</a></div>'
         )
-    return "\n".join(bloki)
+    if not bloki:
+        return ""
+    vybor = any("data-video-vybor" in blok for blok in bloki)
+    podpis = ("Площадку можно выбрать — содержание одинаковое. Здесь — встроенный плеер, "
+              "по ссылке под ним — просмотр в новой вкладке.") if vybor else ""
+    return (f'<section class="video-uroka" aria-labelledby="video-uroka"><h2 id="video-uroka">Видео лекции</h2>'
+            f'<p class="video-uroka__lead">{podpis}</p>{"".join(bloki)}</section>' if podpis
+            else "\n".join(bloki))
 
 
 # ── Уроки ─────────────────────────────────────────────────────────────────────
@@ -426,24 +463,32 @@ def sobrat_uroki(vse_promty):
 
         zagolovok = re.sub(r"^(Лекция \d+|Бонусный урок(?: \d+)?)\.\s*", "", meta.get("title", slug))
 
-        blok_video = blok_video_uroka(meta.get("video", ""))
+        blok_video = blok_video_uroka(meta.get("video", ""), meta.get("video_drive", ""))
 
         skachat = []
         slajdy = meta.get("slajdy", "")
+        slajdy_url = meta.get("slajdy_url", "")
         est_slajdy = bool(slajdy) and (SITE / slajdy.lstrip("/")).exists()
         if est_slajdy:
             skachat.append(f'<div class="dl"><span class="dl__name">Слайды лекции</span>'
                            f'<span class="dl__meta">PDF, {razmer_faila(SITE / slajdy.lstrip("/"))}</span>'
                            f'<a class="btn btn--small" href="{slajdy}" download>Скачать</a></div>')
+        if slajdy_url:
+            skachat.append(f'<div class="dl"><span class="dl__name">Презентация занятия</span>'
+                           f'<span class="dl__meta">PDF · Google Диск</span>'
+                           f'<a class="btn btn--small ext" href="{html.escape(slajdy_url)}" target="_blank" '
+                           f'rel="noopener noreferrer" data-ryadom>Открыть</a></div>')
         docx = SITE / "files" / f"konspekt-{slug}.docx"
         if sobrat_docx(meta.get("title", slug), tekst, docx):
             skachat.append(f'<div class="dl"><span class="dl__name">Конспект с промптами и практикой</span>'
                            f'<span class="dl__meta">DOCX, {razmer_faila(docx)} · сборка {SEGODNYA}</span>'
                            f'<a class="btn btn--small" href="/files/{docx.name}" download>Скачать</a></div>')
-        if not blok_video and not est_slajdy:
+        if not blok_video and not est_slajdy and not slajdy_url:
             skachat.append('<p class="caption">Видео лекций — на сайте НГУ, где сдаётся зачёт. Слайды — '
                            'по запросу: <a href="/o-kurse/#obratnaya-svyaz">напишите автору</a>.</p>')
 
+        if blok_video and 'id="video-uroka"' in blok_video:
+            oglavlenie.insert(0, ("video-uroka", "Видео лекции"))
         toc = "".join(f'<li><a href="#{i}">{html.escape(n)}</a></li>' for i, n in oglavlenie)
         # data-urok: по нему sajt.js узнаёт урок и ставит «Назад к уроку» на страницах, открытых из него
         soderzhimoe = (
@@ -686,7 +731,7 @@ def sobrat_glavnuyu(uroki, dannye, primer_prompta):
 <section class="section">
   <h2>Как проходить курс</h2>
   <div class="card-grid">
-    <div class="card"><p class="num">Шаг 1</p><h3>Читайте лекцию</h3><p>Конспект с примерами, промптами и источниками — на странице лекции, его можно скачать в DOCX. Видео лекций — на сайте НГУ, слайды — по запросу.</p></div>
+    <div class="card"><p class="num">Шаг 1</p><h3>Смотрите и читайте</h3><p>Конспект с примерами и промптами — на странице лекции, его можно скачать в DOCX. Видео первого занятия и презентация — там же; все видео лекций — на сайте НГУ.</p></div>
     <div class="card"><p class="num">Шаг 2</p><h3>Пробуйте промпты</h3><p>«Открыть в…» копирует промпт и открывает нейросеть в новой вкладке — вкладка курса остаётся открытой.</p></div>
     <div class="card"><p class="num">Шаг 3</p><h3>Практика и самопроверка</h3><p>После лекции — <a href="/praktika/">самостоятельная практика</a> для себя, сдавать ничего не нужно. Проверьте себя в тестах <a href="/test/">среднего уровня</a> и <a href="/test/prodvinutyj/">повышенной сложности</a> и в <a href="/lekciya-1/#samodiagnostika">самодиагностике по Адизесу</a>. Зачёт — на сайте НГУ: итоговый тест из 10 вопросов.</p></div>
   </div>

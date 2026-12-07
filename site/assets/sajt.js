@@ -564,6 +564,61 @@
     window.addEventListener('pageshow', function () { zakryt(false); });
   }
 
+  /* Выбор площадки видео. Без скрипта варианты — обычные внешние ссылки; со скриптом они
+     меняют встроенный плеер у всех частей. Отдельная ссылка под плеером всегда открывает
+     выбранное видео в новой вкладке. Смена src останавливает прежний плеер. */
+  function postavitVyborVideo() {
+    var bloki = Array.prototype.slice.call(document.querySelectorAll('[data-video-vybor]'));
+    if (!bloki.length) return;
+    var KLYUCH_VIDEO = 'kurs-ii:video-ploshchadka';
+    var nazvaniya = { rutube: 'RuTube', drive: 'Google Диск' };
+    var mesta = { rutube: 'на RuTube', drive: 'на Google Диске' };
+
+    function prochitatPloshchadku() {
+      try {
+        var znachenie = localStorage.getItem(KLYUCH_VIDEO);
+        return nazvaniya[znachenie] ? znachenie : 'rutube';
+      } catch (e) { return 'rutube'; }
+    }
+
+    function primenit(blok, ploshchadka) {
+      var adres = blok.getAttribute('data-video-embed-' + ploshchadka);
+      var pleer = blok.querySelector('[data-video-player]');
+      var otkryt = blok.querySelector('[data-video-open]');
+      if (!adres || !pleer || !otkryt) return;
+      if (pleer.getAttribute('src') !== adres) pleer.setAttribute('src', adres);
+      pleer.setAttribute('title', blok.getAttribute('data-video-title') + ' — ' + nazvaniya[ploshchadka]);
+      otkryt.setAttribute('href', blok.getAttribute('data-video-url-' + ploshchadka));
+      var podpis = otkryt.querySelector('[data-video-open-label]');
+      if (podpis) podpis.textContent = 'Открыть ' + mesta[ploshchadka];
+      Array.prototype.forEach.call(blok.querySelectorAll('[data-video-variant]'), function (variant) {
+        var aktiven = variant.getAttribute('data-video-variant') === ploshchadka;
+        variant.setAttribute('role', 'button');
+        variant.setAttribute('aria-pressed', aktiven ? 'true' : 'false');
+        variant.classList.toggle('is-active', aktiven);
+      });
+    }
+
+    function vybrat(ploshchadka, zapomnit) {
+      if (!nazvaniya[ploshchadka]) return;
+      bloki.forEach(function (blok) { primenit(blok, ploshchadka); });
+      if (zapomnit) {
+        try { localStorage.setItem(KLYUCH_VIDEO, ploshchadka); } catch (e) { /* выбор действует до перезагрузки */ }
+      }
+    }
+
+    bloki.forEach(function (blok) {
+      Array.prototype.forEach.call(blok.querySelectorAll('[data-video-variant]'), function (variant) {
+        variant.addEventListener('click', function (e) {
+          if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          vybrat(variant.getAttribute('data-video-variant'), true);
+        });
+      });
+    });
+    vybrat(prochitatPloshchadku(), false);
+  }
+
   /* Сохранение курса на устройстве (PWA): service worker /sw.js держит страницы, стили
      и скрипты, а картинки и файлы — после первого открытия; видео не сохраняет. Страница
      открывается из сохранённого сразу — и без связи. С диска (file:) не работает — и не нужно. */
@@ -584,6 +639,7 @@
   postavitPereklyuchatelTemy();
   postavitNaverh();
   postavitMenu();
+  postavitVyborVideo();
   postavitSohranenie();
 
   // Для страниц со своими скриптами (конструктор, итоговый тест).
