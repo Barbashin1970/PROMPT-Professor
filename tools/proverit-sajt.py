@@ -29,6 +29,7 @@
      ссылки; Яндекс не попадает в iframe; slajdy_url попадает на страницу урока.
  13. Урок о навыках, страница навыков и DOCX различают обычный чат и Perplexity Computer.
  14. Все 30 уточнений после записи видео сохранены в истории и удалены из Markdown, HTML и DOCX.
+ 15. Kimi Work, оплата МИР, Skills, плагины и предупреждение о Fully automatic есть в уроке и DOCX.
 """
 
 import html as html_lib
@@ -400,6 +401,25 @@ def proverit_pwa():
                 oshibka(f"{stranica.relative_to(SITE)}: нет {chto} — курс не поставить на экран «Домой»")
 
 
+def proverit_kimi_work():
+    """Kimi Work и подтверждённая оплата МИР описаны в уроке и его DOCX."""
+    priznaki = ("Kimi Work", "картой МИР", "Skills", "плагин", "Fully automatic")
+    tekst = (CONTENT / "bonus-navyki.md").read_text(encoding="utf-8")
+    if "оплата российской картой — не выяснено" in tekst:
+        oshibka("bonus-navyki.md: осталась устаревшая неизвестность оплаты Kimi")
+    if any(priznak not in tekst for priznak in priznaki):
+        oshibka("bonus-navyki.md: неполные сведения о Kimi Work, оплате, Skills или разрешениях")
+    html = (SITE / "bonus-navyki" / "index.html").read_text(encoding="utf-8")
+    if any(priznak not in html for priznak in priznaki):
+        oshibka("bonus-navyki: неполные сведения о Kimi Work на странице")
+    konspekt = SITE / "files" / "konspekt-bonus-navyki.docx"
+    if konspekt.is_file():
+        with zipfile.ZipFile(konspekt) as z:
+            dokument = z.read("word/document.xml").decode("utf-8")
+        if any(priznak not in dokument for priznak in priznaki):
+            oshibka("konspekt-bonus-navyki.docx: неполные сведения о Kimi Work")
+
+
 def proverit_perenos_utochnenij():
     """Служебные уточнения сохранены в истории и удалены из уроков во всех форматах."""
     put_istoriya = KOREN / "docs" / "ISTORIYA-IZMENENIJ.md"
@@ -519,6 +539,7 @@ def main():
     proverit_docx()
     proverit_versii()
     proverit_pwa()
+    proverit_kimi_work()
     proverit_perenos_utochnenij()
     proverit_rezhim_computer()
     proverit_video()

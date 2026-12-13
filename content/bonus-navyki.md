@@ -221,29 +221,47 @@ Claude»: claude.ai ждёт в архиве папку навыка, а не ф
 
 ## 6. Агент на своём компьютере {#agent}
 
-Чат в браузере знает только то, что вы в него вставили. **Агент в редакторе кода** работает
-с папкой на вашем компьютере: сам читает файлы, создаёт новые, запускает проверки. Это
-уровень агентного программирования из лекции 1, только задачи здесь — не программы,
-а навыки и тексты.
+Чат в браузере знает только то, что вы в него вставили. **Агент в редакторе или настольном
+приложении** работает с папкой на вашем компьютере: сам читает файлы, создаёт новые,
+запускает проверки. Это уровень агентного программирования из лекции 1, только задачи
+здесь — не только программы, но и навыки, тексты и презентации.
 
-Устроены такие агенты одинаково: расширение для VS Code, связанное с аккаунтом сервиса.
-Kimi Code входит через аккаунт Kimi, GigaCode — через GitVerse, Claude Code — через
-аккаунт Claude. Модель работает на сервере сервиса, а расширение даёт ей доступ к открытой
-папке.
+Есть две формы такого агента: расширение для VS Code и настольное приложение. Kimi Code
+и GigaCode работают в VS Code, **Kimi Work** — в режиме «Work» настольного клиента Kimi
+для Mac и Windows. Модель работает на сервере сервиса, а приложение даёт ей доступ
+к разрешённой вами папке.
 
 ### Что понадобится
 
 - **VS Code** — бесплатный редактор ([скачать](https://code.visualstudio.com/)). Файлы
   Markdown он показывает и как документ: `Ctrl+Shift+V`, на Mac `⇧⌘V`
-  ([справка VS Code](https://code.visualstudio.com/docs/languages/markdown)).
-- **Агент** — расширение для VS Code. `[проверено 29.09.2026]`
+  ([справка VS Code](https://code.visualstudio.com/docs/languages/markdown)). Для задач
+  с документами вместо него подойдёт настольный Kimi Work — терминал и среда разработки
+  там не нужны.
+- **Агент** — расширение для VS Code или настольное приложение.
+
+**Оплата и доступ из России.** `[проверено автором курса 13.12.2026]` Kimi Code и Kimi Work
+можно оплатить **российской картой МИР в рублях** и свободно использовать **из РФ напрямую**.
+У них общий аккаунт и общий пул кредитов Kimi; тарифы и квоты зависят от подписки
+([справка о продуктах](https://www.kimi.com/en/help/others/product-comparison)).
 
 | Агент | Сколько стоит | Работает ли из России | Навыки `SKILL.md` |
 |---|---|---|---|
-| [Kimi Code](https://marketplace.visualstudio.com/items?itemName=moonshot-ai.kimi-code) (Moonshot) | в подписке Kimi от тарифа Plus, там же модель K3; запросы из VS Code, CLI и приложения — из одной квоты ([справка](https://www.kimi.com/code/docs/en/kimi-code/membership.html)) | у автора курса расширение из маркетплейса VS Code установилось и вход сработал `[29.09.2026]`; оплата российской картой — не выяснено | да — `~/.kimi-code/skills/` или общая папка `~/.agents/skills/`, в проекте — `.kimi-code/skills/` ([справка](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/skills.html)) |
+| [Kimi Code](https://marketplace.visualstudio.com/items?itemName=moonshot-ai.kimi-code) (Moonshot) | в подписке Kimi от тарифа Plus, там же модель K3; запросы из VS Code, CLI и приложения — из одной квоты; оплата картой МИР в рублях ([справка](https://www.kimi.com/code/docs/en/kimi-code/membership.html)) | да, напрямую; расширение установилось и вход сработал `[29.09.2026]`; оплата проверена 13.12.2026 | да — `~/.kimi-code/skills/` или общая папка `~/.agents/skills/`, в проекте — `.kimi-code/skills/` ([справка](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/skills.html)) |
+| [Kimi Work](https://www.kimi.com/en/help/kimi-work/overview) (Moonshot, Mac / Windows) | в той же подписке Kimi, общий пул кредитов; оплата картой МИР в рублях | да, напрямую — проверено автором 13.12.2026 | да — установка и загрузка локальных Skills, встроенные навыки создания PPT; плагины Canva, Obsidian и другие |
 | [GigaCode](https://gitverse.ru/features/gigacode/) (Сбер) | персональный тариф бесплатный, агентный режим есть; лимиты не опубликованы | да | да — в папке проекта `.gigacode/skills/<имя>/SKILL.md` ([справка](https://gitverse.ru/docs/ai/ai-assistant-gigacode/gigacode-for-vscode/skills)) |
 | [SourceCraft Code Assistant](https://sourcecraft.dev/portal/code-assistant/) (Яндекс) | бесплатно 500 нейрокредитов в месяц, новым пользователям ещё 4000 на три месяца ([тарифы](https://sourcecraft.dev/portal/docs/ru/sourcecraft/pricing)); сколько это запросов агента — не сказано | да | AI-навыки и файл `AGENTS.md` ([справка](https://sourcecraft.dev/portal/docs/ru/sourcecraft/operations/ai-skills)) |
 | [Roo Code](https://roocodeinc.github.io/Roo-Code/providers/lmstudio) и LM Studio | бесплатно: модель работает на вашем компьютере | да, интернет не нужен | да ([агенты стандарта навыков](https://agentskills.io)) |
+
+**Kimi Work частично заменяет VS Code для локальных задач.** Вы даёте агенту доступ к папке,
+а он читает материалы, раскладывает работу по шагам и сохраняет туда результат: документы,
+таблицы или презентацию для урока. Можно использовать встроенные и собственные Skills,
+загружать их с компьютера и вызывать через `/`; контекст и файлы добавляются через `@`
+([обзор Kimi Work](https://www.kimi.com/en/help/kimi-work/overview)). Плагины подключают
+внешние инструменты: Canva — презентации и дизайн, Obsidian — Markdown-заметки,
+Computer Use — локальные файлы и настольные приложения
+([каталог плагинов](https://www.kimi.ai/ru/features/plugins)). Навык задаёт способ работы,
+а плагин может ещё и подключать внешний сервис или данные.
 
 **GigaCode бесплатен, но слабее.** По опыту автора курса простой код на Python он пишет,
 но с ошибками, которые приходится править. Навык или отзыв на работу, собранные
@@ -265,9 +283,10 @@ GigaCode, перечитывайте особенно внимательно —
 
 **Как агент найдёт навык.** Kimi Code читает навыки из папки `.agents/skills/` в домашней
 папке пользователя — эту общую папку понимают и другие агенты стандарта навыков. GigaCode —
-из `.gigacode/skills/` внутри открытой папки. Новый навык агент подхватит в новом
-разговоре. В любом другом агенте хватит просьбы: «Прочитай SKILL.md в папке [ИМЯ НАВЫКА]
-и работай по нему» — тот же приём первого сообщения, что в разделе 4.
+из `.gigacode/skills/` внутри открытой папки. В Kimi Work откройте раздел **Skills**,
+загрузите локальный навык и вызовите его через `/` в новой задаче. Новый навык агент подхватит
+в новом разговоре. В любом другом агенте хватит просьбы: «Прочитай SKILL.md в папке
+[ИМЯ НАВЫКА] и работай по нему» — тот же приём первого сообщения, что в разделе 4.
 
 ### Чат или агент
 
@@ -313,6 +332,21 @@ GigaCode, перечитывайте особенно внимательно —
    таблицу.
 4. Сверьте два-три отзыва со своей проверкой, прежде чем доверять остальным. Итоговую
    оценку ставите вы.
+
+### Задача 3. Презентация из своих материалов в Kimi Work
+
+1. Сложите в новую папку конспект, ссылки и картинки, из которых нужна презентация.
+   Оригиналы оставьте в стороне; персональных данных в материалах быть не должно.
+2. Откройте настольный Kimi Work в режиме **Work** и выберите эту папку как рабочую.
+   Разрешения оставьте **Default** или **Manual approval**: перед изменением файлов агент
+   спросит вас. **Fully automatic** для учебных документов не включайте
+   ([предупреждение Kimi](https://www.kimi.com/en/help/kimi-work/kimi-work-faq)).
+3. Напишите: «Собери из этих материалов презентацию на 10 слайдов для преподавателей.
+   Сохрани факты и ссылки, ничего не выдумывай. Результат — PPTX в этой папке».
+   Если используете свой навык, загрузите его в **Skills** и вызовите через `/`;
+   если нужен внешний редактор или сервис — подключите подходящий плагин.
+4. Откройте полученный файл и проверьте каждый слайд: факты, числа, ссылки, читаемость
+   и право на использование изображений. Исходные файлы не должны измениться.
 
 ### Четыре правила
 
@@ -494,7 +528,9 @@ kogda: навык проверки готов, работы обезличены
    пришлось поправить после проверки.
 5. По желанию — соберите навык агентом в VS Code (раздел 6) и отметьте, что агент
    сделал сам и что вы поправили.
-6. По желанию — найдите ошибку GigaCode сами. Откройте
+6. По желанию — соберите в Kimi Work презентацию из своей папки с материалами и проверьте
+   её по шагам задачи 3: факты, ссылки, оформление и неизменность оригиналов.
+7. По желанию — найдите ошибку GigaCode сами. Откройте
    [исходную версию калькулятора](https://barbashin1970.github.io/ENGINEER/docs/gigacode-original/) и нажмите 7 × 8: табло
    останется на нуле. Откройте консоль браузера — в Chrome, Edge и Яндекс Браузере клавиша
    F12 или на Mac ⌥⌘J, вкладка Console — и прочитайте красную строку. Сравните
@@ -580,7 +616,8 @@ Obsidian кладёт свои настройки в скрытую папку `
 - Perplexity. How to use Computer skills. https://www.perplexity.ai/help-center/en/articles/13914413-how-to-use-computer-skills; также https://www.perplexity.ai/hub/academy/how-to-use-computer-skills
 - Obsidian: скачать — https://obsidian.md/download; условия — https://obsidian.md/pricing; справка о свойствах, ссылках и папке настроек — https://obsidian.md/help/Editing+and+formatting/Properties, https://obsidian.md/help/Linking+notes+and+files/Internal+links, https://obsidian.md/help/Files+and+folders/Configuration+folder. Названия настроек — по официальному русскому переводу интерфейса: https://github.com/obsidianmd/obsidian-translations
 - Perplexity. Agent API — Skills. https://docs.perplexity.ai/docs/agent-api/skills
-- Агент в VS Code: навыки в VS Code — https://code.visualstudio.com/docs/copilot/customization/agent-skills; стандарт навыков и список агентов — https://agentskills.io; Kimi Code — https://marketplace.visualstudio.com/items?itemName=moonshot-ai.kimi-code, подписка — https://www.kimi.com/code/docs/en/kimi-code/membership.html, навыки — https://www.kimi.com/code/docs/en/kimi-code-cli/customization/skills.html; GigaCode — https://gitverse.ru/features/gigacode/ и навыки GigaCode — https://gitverse.ru/docs/ai/ai-assistant-gigacode/gigacode-for-vscode/skills; тарифы SourceCraft — https://sourcecraft.dev/portal/docs/ru/sourcecraft/pricing; вход в Qwen Code — https://qwenlm.github.io/qwen-code-docs/en/users/configuration/auth/; Roo Code и LM Studio — https://roocodeinc.github.io/Roo-Code/providers/lmstudio; Copilot из России — https://github.com/orgs/community/discussions/182386. Проверено 29.09.2026.
+- Агенты: навыки в VS Code — https://code.visualstudio.com/docs/copilot/customization/agent-skills; стандарт навыков и список агентов — https://agentskills.io; Kimi Code — https://marketplace.visualstudio.com/items?itemName=moonshot-ai.kimi-code, подписка — https://www.kimi.com/code/docs/en/kimi-code/membership.html, навыки — https://www.kimi.com/code/docs/en/kimi-code-cli/customization/skills.html; GigaCode — https://gitverse.ru/features/gigacode/ и навыки GigaCode — https://gitverse.ru/docs/ai/ai-assistant-gigacode/gigacode-for-vscode/skills; тарифы SourceCraft — https://sourcecraft.dev/portal/docs/ru/sourcecraft/pricing; вход в Qwen Code — https://qwenlm.github.io/qwen-code-docs/en/users/configuration/auth/; Roo Code и LM Studio — https://roocodeinc.github.io/Roo-Code/providers/lmstudio; Copilot из России — https://github.com/orgs/community/discussions/182386. Проверено 29.09.2026.
+- Kimi Work: обзор и возможности — https://www.kimi.com/en/help/kimi-work/overview; различия Kimi, Kimi Work и Kimi Code — https://www.kimi.com/en/help/others/product-comparison; разрешения и риски — https://www.kimi.com/en/help/kimi-work/kimi-work-faq; плагины — https://www.kimi.ai/ru/features/plugins. Оплата картой МИР в рублях и работа из РФ напрямую — проверка автора курса 13.12.2026.
 - Навык humanizer (blader, лицензия MIT) — образец порядка работы для навыка-редактора. https://github.com/blader/humanizer
 - Барбашин О. Инженерный калькулятор: проверка GigaCode. Репозиторий https://github.com/Barbashin1970/ENGINEER; отчёт об оценке модели (06.10.2026) — https://github.com/Barbashin1970/ENGINEER/blob/main/docs/OTCHET-GIGACODE.md; разбор 25 дефектов — https://github.com/Barbashin1970/ENGINEER/blob/main/docs/KALKULYATOR-RAZBOR.md; калькулятор — https://barbashin1970.github.io/ENGINEER/
 - Anthropic. Supported countries and regions. https://www.anthropic.com/supported-countries — России в списке нет, проверено 10.10.2026.
