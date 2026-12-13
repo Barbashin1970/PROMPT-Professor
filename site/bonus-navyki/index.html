@@ -44,7 +44,7 @@
 <nav class="toc" aria-label="Содержание"><ol><li><a href="#что-вы-унесёте-с-урока">Что вы унесёте с урока</a></li><li><a href="#chto-takoe-navyk">1. Что такое навык</a></li><li><a href="#navyki-kursa">2. Навыки курса</a></li><li><a href="#obsidian">3. Чем открыть и править навык</a></li><li><a href="#kak-postavit">4. Как поставить</a></li><li><a href="#svoj-navyk">5. Как собрать свой навык</a></li><li><a href="#agent">6. Агент на своём компьютере</a></li><li><a href="#promty">Промпты урока</a></li><li><a href="#samostoyatelno">Самостоятельная практика</a></li><li><a href="#proverte-sebya">Проверьте себя</a></li><li><a href="#istochniki">Источники</a></li></ol></nav>
 <article class="prose">
 
-<div class="downloads"><div class="dl"><span class="dl__name">Конспект с промптами и практикой</span><span class="dl__meta">DOCX, 32 КБ · сборка 2026-12-07</span><a class="btn btn--small" href="/files/konspekt-bonus-navyki.docx?v=178b59e6" download>Скачать</a></div><p class="caption">Видео лекций — на сайте НГУ, где сдаётся зачёт. Слайды — по запросу: <a href="/o-kurse/#obratnaya-svyaz">напишите автору</a>.</p></div>
+<div class="downloads"><div class="dl"><span class="dl__name">Конспект с промптами и практикой</span><span class="dl__meta">DOCX, 33 КБ · сборка 2026-12-13</span><a class="btn btn--small" href="/files/konspekt-bonus-navyki.docx?v=17e54fca" download>Скачать</a></div><p class="caption">Видео лекций — на сайте НГУ, где сдаётся зачёт. Слайды — по запросу: <a href="/o-kurse/#obratnaya-svyaz">напишите автору</a>.</p></div>
 
 <h2 id="что-вы-унесёте-с-урока">Что вы унесёте с урока</h2>
 <ul>
@@ -201,11 +201,25 @@
 <li><strong>«Создать с Computer»</strong> — собрать навык разговором прямо в чате.</li>
 </ul>
 <p>Во вкладке «Обзор» — библиотека встроенных навыков, в «Установленных навыках» — ваши.</p>
+<p><strong>Загрузка и запуск — разные шаги.</strong> Установленный в аккаунт навык работает <strong>в режиме
+Computer</strong>: именно он видит список навыков и сам подключает подходящий к задаче
+(<a href="https://www.perplexity.ai/help-center/en/articles/13914413-how-to-use-computer-skills" class="ext" target="_blank" rel="noopener noreferrer" data-ryadom>справка Perplexity<span class="visually-hidden"> (откроется в новой вкладке)</span></a>).
+Обычный чат не знает, какие навыки установлены в аккаунте, поэтому его ответ «навыков нет»
+ничего не доказывает. <code>[проверка автора и слушателя курса, 13.12.2026]</code></p>
+<ol>
+<li>После загрузки откройте навык на вкладке <strong>«Установленные»</strong> и проверьте, что он <strong>включён</strong>.</li>
+<li>Откройте новую задачу <strong>в режиме Computer</strong>, а не обычный чат.</li>
+<li>Если хотите убедиться на своём аккаунте, спросите: «Какие персональные навыки установлены
+   и включены?» Затем дайте задачу: «Используй навык <code>spotting-ai-writing</code> и проверь этот текст».
+   Можно не называть навык: Computer сам выберет его по описанию.</li>
+</ol>
 <p><code>[проверено автором курса 28.09.2026]</code> <strong>На бесплатном тарифе</strong> раздел есть: доступны
 библиотека встроенных навыков и загрузка своих — для этого навыки курса и выложены
-на сайте. <strong>Создать новый навык разговором</strong> («Создать с Computer») можно только
-с лимитами Computer, а их дают на платном тарифе
-(<a href="https://www.perplexity.ai/changelog/what-we-shipped---march-13-2026" class="ext" target="_blank" rel="noopener noreferrer" data-ryadom>журнал изменений Perplexity, 13.03.2026<span class="visually-hidden"> (откроется в новой вкладке)</span></a>).</p>
+на сайте. Это относится к загрузке, а не к обычному чату: запускать навыки нужно в Computer,
+если режим доступен в вашем тарифе. <strong>Создать новый навык разговором</strong> («Создать с Computer»)
+можно только с лимитами Computer, а их дают на платном тарифе
+(<a href="https://www.perplexity.ai/changelog/what-we-shipped---march-13-2026" class="ext" target="_blank" rel="noopener noreferrer" data-ryadom>журнал изменений Perplexity, 13.03.2026<span class="visually-hidden"> (откроется в новой вкладке)</span></a>).
+Без Computer используйте способ ниже: приложите <code>SKILL.md</code> и справочники к обычному чату.</p>
 <p><code>[замер 19.09.2026]</code> Автор курса проверил пределы на своих навыках:</p>
 <ul>
 <li><strong>в одном архиве навыка — до 100 файлов:</strong> <code>SKILL.md</code>, справочники, примеры;</li>
@@ -649,7 +663,7 @@ SKILL.md.
 <li>Выберите повторяющуюся задачу из своей работы.</li>
 <li>Соберите навык: <code>SKILL.md</code> и справочные файлы — критерии, словарь, образцы.</li>
 <li>Проверьте на трёх сценариях — обычном, трудном и сценарии отказа — в одном сервисе:
-   в Perplexity, в Claude или бесплатным способом из раздела 4.</li>
+   в Perplexity <strong>в режиме Computer</strong>, в Claude или бесплатным способом из раздела 4.</li>
 <li>Запишите для себя: какую задачу закрывает навык; три сценария и что вышло; что
    пришлось поправить после проверки.</li>
 <li>По желанию — соберите навык агентом в VS Code (раздел 6) и отметьте, что агент
@@ -677,7 +691,15 @@ SKILL.md.
 <summary>Как пользоваться навыком без платной подписки?</summary>
 <p>Приложить <code>SKILL.md</code> и справочники к новому чату в любой нейросети и первым сообщением
 попросить следовать инструкции из <code>SKILL.md</code>. В Perplexity готовый навык можно загрузить
-и на бесплатном тарифе: «Настройка» → «Навыки» → «Создать навык» → «Загрузить навык».</p>
+и на бесплатном тарифе: «Настройка» → «Навыки» → «Создать навык» → «Загрузить навык».
+Но запускать его нужно в Computer, если режим доступен в вашем тарифе; без Computer —
+приложить файлы к обычному чату.</p>
+</details>
+<details>
+<summary>Почему обычный чат Perplexity пишет, что у меня нет навыков?</summary>
+<p>Обычный чат не видит навыки, установленные в аккаунте. Проверьте навык на вкладке
+«Установленные» и откройте задачу в режиме Computer: он видит список навыков и сам
+подключает подходящий к задаче. Если навык включён, но не сработал, назовите его в запросе.</p>
 </details>
 <details>
 <summary>Почему в Obsidian как хранилище открывают общую папку «Мои навыки», а не папку одного навыка?</summary>
@@ -728,7 +750,7 @@ SKILL.md.
     
     <div class="foot__niz">
       <p>Курс повышения квалификации «ИИ в учебном процессе» · Новосибирский государственный университет</p>
-      <p>Автор курса — Олег Барбашин · разработка сайта и курса — <a href="https://github.com/Barbashin1970" class="ext" target="_blank" rel="noopener noreferrer" data-ryadom>github.com/Barbashin1970<span class="visually-hidden"> (откроется в новой вкладке)</span></a> · © 2025–2026 · сборка 2026-12-07</p>
+      <p>Автор курса — Олег Барбашин · разработка сайта и курса — <a href="https://github.com/Barbashin1970" class="ext" target="_blank" rel="noopener noreferrer" data-ryadom>github.com/Barbashin1970<span class="visually-hidden"> (откроется в новой вкладке)</span></a> · © 2025–2026 · сборка 2026-12-13</p>
     </div>
   </div>
 </footer>

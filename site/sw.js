@@ -11,7 +11,7 @@
    удаляется, страницы сохраняются заново. */
 'use strict';
 
-const VERSIYA = 'c36724027082';
+const VERSIYA = 'ac90b0b87838';
 const KESH = 'kurs-ii-' + VERSIYA;
 const PREDZAGRUZKA = [
   "/bonus-illyustracii/",
@@ -40,10 +40,10 @@ const PREDZAGRUZKA = [
   "/assets/sajt.js?v=6acfa529",
   "/assets/servisy.js?v=7eafbabb",
   "/files/konspekt-bonus-illyustracii.docx?v=56df572d",
-  "/files/konspekt-bonus-navyki.docx?v=178b59e6",
-  "/files/konspekt-lekciya-1.docx?v=0a4992b4",
-  "/files/konspekt-lekciya-2.docx?v=1a226faa",
-  "/files/konspekt-lekciya-3.docx?v=700995d1",
+  "/files/konspekt-bonus-navyki.docx?v=17e54fca",
+  "/files/konspekt-lekciya-1.docx?v=18a4cd52",
+  "/files/konspekt-lekciya-2.docx?v=af3a9e71",
+  "/files/konspekt-lekciya-3.docx?v=6e564f48",
   "/files/navyki/claude/editing-ai-writing.zip?v=643338a3",
   "/files/navyki/claude/illustrating-lessons.zip?v=bb0c3ffe",
   "/files/navyki/claude/mapping-course-meanings.zip?v=3b902796",

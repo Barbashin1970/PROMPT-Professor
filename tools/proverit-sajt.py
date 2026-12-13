@@ -27,6 +27,8 @@
      сохранения sw.js ведут на существующие файлы со свежими отпечатками; видео sw.js не сохраняет.
  12. Парные video/video_drive или video/video_yandex дают одинаковое число частей и прямые
      ссылки; Яндекс не попадает в iframe; slajdy_url попадает на страницу урока.
+ 13. Урок о навыках, страница навыков и DOCX различают обычный чат и Perplexity Computer.
+ 14. Все 30 уточнений после записи видео сохранены в истории и удалены из Markdown, HTML и DOCX.
 """
 
 import html as html_lib
@@ -398,6 +400,48 @@ def proverit_pwa():
                 oshibka(f"{stranica.relative_to(SITE)}: нет {chto} — курс не поставить на экран «Домой»")
 
 
+def proverit_perenos_utochnenij():
+    """Служебные уточнения сохранены в истории и удалены из уроков во всех форматах."""
+    put_istoriya = KOREN / "docs" / "ISTORIYA-IZMENENIJ.md"
+    if not put_istoriya.is_file():
+        oshibka("нет docs/ISTORIYA-IZMENENIJ.md — уточнения после записи видео потеряны")
+        return
+    istoriya = put_istoriya.read_text(encoding="utf-8")
+    if len(re.findall(r"(?m)^- \*\*", istoriya)) != 30:
+        oshibka("история изменений: ожидалось 30 перенесённых пунктов уточнений")
+    for slug in ("lekciya-1", "lekciya-2", "lekciya-3"):
+        zaglavie = "Что уточнено после записи видео"
+        if zaglavie in (CONTENT / f"{slug}.md").read_text(encoding="utf-8"):
+            oshibka(f"content/{slug}.md: раздел «{zaglavie}» не перенесён в историю")
+        html = (SITE / slug / "index.html").read_text(encoding="utf-8")
+        if zaglavie in html or 'id="utochneniya"' in html:
+            oshibka(f"{slug}: на странице остался раздел или якорь «{zaglavie}»")
+        konspekt = SITE / "files" / f"konspekt-{slug}.docx"
+        if konspekt.is_file():
+            with zipfile.ZipFile(konspekt) as z:
+                dokument = z.read("word/document.xml").decode("utf-8")
+            if zaglavie in dokument:
+                oshibka(f"konspekt-{slug}.docx: раздел «{zaglavie}» не удалён")
+
+
+def proverit_rezhim_computer():
+    """Инструкция о запуске навыков Perplexity в Computer есть во всех форматах."""
+    for imya in ("bonus-navyki.md", "navyki.md"):
+        tekst = (CONTENT / imya).read_text(encoding="utf-8")
+        if "Computer" not in tekst or "обычный чат" not in tekst.lower():
+            oshibka(f"content/{imya}: нет различия обычного чата и Computer")
+    for imya in ("bonus-navyki", "navyki"):
+        html = (SITE / imya / "index.html").read_text(encoding="utf-8")
+        if "Computer" not in html or "обычный чат" not in html.lower():
+            oshibka(f"{imya}: нет инструкции о Computer на странице")
+    konspekt = SITE / "files" / "konspekt-bonus-navyki.docx"
+    if konspekt.is_file():
+        with zipfile.ZipFile(konspekt) as z:
+            dokument = z.read("word/document.xml").decode("utf-8")
+        if "Обычный чат не знает" not in dokument or "Computer" not in dokument:
+            oshibka("konspekt-bonus-navyki.docx: нет различия обычного чата и Computer")
+
+
 def proverit_video():
     """Парные видео попали на страницы; Яндекс — только ссылкой, без неработающего iframe."""
     for put in sorted(CONTENT.glob("*.md")):
@@ -475,6 +519,8 @@ def main():
     proverit_docx()
     proverit_versii()
     proverit_pwa()
+    proverit_perenos_utochnenij()
+    proverit_rezhim_computer()
     proverit_video()
     proverit_qr()
     print(f"Проверено страниц: {n}, архивов навыков: {k}.")
