@@ -649,6 +649,74 @@ html.menu-otkryto .naverh { display: none; }
 @media (prefers-reduced-motion: reduce) { .naverh { transition: none; } }
 @media (prefers-reduced-transparency: reduce) { .naverh.vidna { opacity: 1; } }
 
+/* ── 14b. Бонусный урок 3: упражнения и тренажёр ──────────────────────────── */
+
+.trener-quiz {
+  margin: 24px 0 0; padding: 20px;
+  background: var(--surface); border: 1px solid var(--separator); border-radius: var(--r-card);
+}
+.trener-quiz h3 { margin-top: 0; }
+.trener-quiz__options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.trener-quiz__feedback { min-height: 1.5em; font-weight: 600; }
+.trener-quiz__feedback.is-correct { color: var(--success); }
+.trener-quiz__feedback.is-wrong { color: var(--label); }
+.trener-quiz .is-correct { border-color: var(--success); }
+.trener-quiz .is-wrong { border-color: var(--accent); }
+.trener-quiz details { margin-top: 12px; }
+.trener-quiz summary { min-height: var(--tap); cursor: pointer; color: var(--accent); }
+
+.trener {
+  margin: 24px 0 0; padding: 20px;
+  background: var(--surface); border: 1px solid var(--separator); border-radius: var(--r-card);
+}
+.trener__fieldset { margin: 0; padding: 0; border: 0; }
+.trener__fieldset + .trener__fieldset { margin-top: 16px; }
+.trener__fieldset legend { padding: 0; font-weight: 700; }
+.trener__choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.trener__choices label {
+  display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 0 14px;
+  background: var(--surface-2); border: 1px solid var(--separator); border-radius: var(--r-control);
+  cursor: pointer;
+}
+.trener__choices label:has(input:checked) { border-color: var(--accent); background: var(--accent-tint); }
+.trener__choices input { width: 20px; height: 20px; margin: 0; }
+.trener__label { display: block; margin-top: 20px; margin-bottom: 8px; font-weight: 700; }
+.trener textarea, .trener__input, .trener__reflection textarea {
+  display: block; width: 100%; padding: 12px 14px;
+  font: inherit; line-height: 1.5; color: var(--label);
+  background: var(--bg); border: 1px solid var(--separator); border-radius: var(--r-control);
+}
+.trener textarea { min-height: 180px; resize: vertical; }
+.trener__input { min-height: var(--tap); }
+.trener__meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin-top: 6px; font-size: var(--t-caption); color: var(--label-2); }
+.trener__error { padding: 12px 14px; border-left: 4px solid var(--accent-strong); background: var(--surface-2); border-radius: 6px; }
+.trener__status { min-height: 1.5em; color: var(--label-2); }
+.trener__reports { display: grid; gap: 20px; margin-top: 24px; }
+.trener__report {
+  padding: 20px; background: var(--surface); border: 1px solid var(--separator); border-radius: var(--r-card);
+}
+.trener__report-title { margin-top: 0; }
+.trener__report-meta { margin-top: 4px; font-size: var(--t-small); font-weight: 600; color: var(--accent); }
+.trener__criteria { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.trener__criterion { padding: 14px; background: var(--surface-2); border-radius: var(--r-control); }
+.trener__criterion h4 { margin-top: 0; font-size: 17px; }
+.trener__criterion p { margin-top: 8px; font-size: var(--t-small); }
+.trener__badge { display: inline-block; font-weight: 700; color: var(--accent); }
+.trener__criterion--enough .trener__badge { color: var(--success); }
+.trener__advice { margin-top: 16px; }
+.trener__source { margin-top: 16px; }
+.trener__source summary { min-height: var(--tap); cursor: pointer; color: var(--accent); }
+.trener__source pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.trener__reflection { margin-top: 24px; }
+.trener__reflection textarea { min-height: 96px; resize: vertical; }
+@media (max-width: 600px) {
+  .trener__criteria { grid-template-columns: 1fr; }
+  .trener, .trener__report, .trener-quiz { padding: 16px; }
+}
+@media print {
+  .trener, .trener__reflection { display: none !important; }
+}
+
 /* ── 15. Печать (конспекты, карточка результата теста) ─────────────────────── */
 
 @media print {

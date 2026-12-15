@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{var t=localStorage.getItem('kurs-ii-tema');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<title>Бонусный урок 3. Как проверить и улучшить промпт — ИИ в учебном процессе</title>
+<meta name="description" content="Практика для студентов и преподавателей: четыре критерия хорошего промпта, задания с разбором и ИИ-тренажёр с повторной проверкой.">
+<link rel="stylesheet" href="/assets/sajt.css?v=36de1f98">
+<link rel="icon" href="/assets/ikonka.svg?v=ea0e63b8" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/ikonka-180.png?v=f817687b">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="ИИ в учёбе">
+<script src="/assets/servisy.js?v=7eafbabb" defer></script>
+<script src="/assets/sajt.js?v=6acfa529" defer></script>
+
+</head>
+<body>
+<a class="skip-link" href="#main">Перейти к содержанию</a>
+<header class="nav">
+  <div class="wrap wrap--wide nav__row">
+    <a class="nav__brand" href="/">ИИ в учебном процессе</a>
+    <nav class="nav__links" aria-label="Разделы сайта">
+      <a href="/#lekcii" class="nav__hide-sm" aria-current="page">Лекции</a>
+      <a href="/promty/" class="nav__hide-xs">Промпты</a>
+      <a href="/konstruktor/" class="nav__hide-sm">Конструктор</a>
+      <a href="/navyki/" class="nav__hide-sm">Навыки</a>
+      <a href="/test/" class="nav__hide-sm">Тесты</a>
+    </nav>
+    <div class="svc" data-svc>
+      <button class="btn btn--small" type="button" aria-haspopup="true" aria-expanded="false" data-svc-knopka>Нейросети <span aria-hidden="true">↗</span></button>
+      <ul class="svc__menu" hidden data-svc-menu></ul>
+    </div>
+  </div>
+</header>
+<main id="main">
+<div class="wrap wrap--wide" data-urok="bonus-trener" data-urok-podpis="Бонусный урок 3">
+<header class="page-head"><p class="kicker">Бонусный урок 3</p><h1>Как проверить и улучшить промпт</h1><p class="lead">Хороший промпт проверяется не красивыми словами, а тем, можно ли по нему выполнить именно
+вашу задачу. Разберём четыре признака, потренируемся на коротких примерах, а затем исправим
+свой запрос и сравним две проверки. Урок общий для студентов и преподавателей.</p></header>
+<div class="layout-toc">
+<nav class="toc" aria-label="Содержание"><ol><li><a href="#kriterii">1. Четыре критерия</a></li><li><a href="#uprazhneniya">2. Проверьте себя без нейросети</a></li><li><a href="#trener">3. ИИ-тренажёр</a></li><li><a href="#resultat">4. Как читать результат</a></li><li><a href="#materialy">5. Что взять дальше</a></li><li><a href="#praktika">Самостоятельная практика</a></li></ol></nav>
+<article class="prose">
+
+<div class="downloads"><div class="dl"><span class="dl__name">Конспект с промптами и практикой</span><span class="dl__meta">DOCX, 16 КБ · сборка 2026-12-15</span><a class="btn btn--small" href="/files/konspekt-bonus-trener.docx?v=d75583e4" download>Скачать</a></div><p class="caption">Видео лекций — на сайте НГУ, где сдаётся зачёт. Слайды — по запросу: <a href="/o-kurse/#obratnaya-svyaz">напишите автору</a>.</p></div>
+
+<h2 id="kriterii">1. Четыре критерия</h2>
+<table>
+<thead>
+<tr>
+<th>Критерий</th>
+<th>Что проверить</th>
+<th>Признак пробела</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Цель</strong></td>
+<td>Какой результат нужен и для какой учебной задачи</td>
+<td>«Сделай тест», «Помоги с учёбой» — непонятно, что именно должно получиться</td>
+</tr>
+<tr>
+<td><strong>Контекст</strong></td>
+<td>Аудитория, тема, исходный текст и другие данные, без которых задачу не решить</td>
+<td>Модель должна догадываться, для кого работа и на каком материале</td>
+</tr>
+<tr>
+<td><strong>Ограничения</strong></td>
+<td>Что можно и нельзя использовать, какой объём, чего делать не нужно</td>
+<td>Нет границ: модель может выйти за исходный текст или выполнить работу за человека</td>
+</tr>
+<tr>
+<td><strong>Формат ответа</strong></td>
+<td>Список, таблица, число вопросов, структура результата</td>
+<td>«Расскажи подробно» вместо явного и проверяемого формата</td>
+</tr>
+</tbody>
+</table>
+<p>Это короткая рубрика для практики. Полная формула из восьми элементов остаётся в
+<a href="/lekciya-1/#formula">лекции 1</a>. Одного красивого результата недостаточно: важно уметь назвать
+недостаток запроса и объяснить свою правку.</p>
+<h2 id="uprazhneniya">2. Проверьте себя без нейросети</h2>
+<p>В каждом примере один критерий выражен слабее остальных. Выберите его и прочитайте разбор.
+Эти задания работают без интернета и не связаны с баллами существующих тестов.</p>
+<section class="trener-quiz" data-quiz data-answer="goal">
+<h3>1. Что прежде всего неясно в этом запросе?</h3>
+<pre><code>Для первокурсника. Используй только приложённый текст.
+Не раскрывай ответы. Выведи нумерованным списком. Сделай хорошо.</code></pre>
+<div class="trener-quiz__options">
+<button class="btn" type="button" data-quiz-option="goal">Цель</button>
+<button class="btn" type="button" data-quiz-option="context">Контекст</button>
+<button class="btn" type="button" data-quiz-option="constraints">Ограничения</button>
+<button class="btn" type="button" data-quiz-option="format">Формат</button>
+</div>
+<p class="trener-quiz__feedback" data-quiz-feedback aria-live="polite"></p>
+<details markdown="1"><summary>Разбор</summary><p>Есть аудитория, источник, запрет и формат, но нет результата: вопросы для самопроверки, конспект или объяснение — неизвестно. Лучше начать с конкретного действия: «Составь 3 вопроса для самопроверки».</p></details>
+</section>
+
+<section class="trener-quiz" data-quiz data-answer="context">
+<h3>2. Какого элемента не хватает?</h3>
+<pre><code>Составь 5 вопросов для самопроверки по учебному тексту.
+Используй только него. Не раскрывай ответы. Выведи нумерованным списком.</code></pre>
+<div class="trener-quiz__options">
+<button class="btn" type="button" data-quiz-option="goal">Цель</button>
+<button class="btn" type="button" data-quiz-option="context">Контекст</button>
+<button class="btn" type="button" data-quiz-option="constraints">Ограничения</button>
+<button class="btn" type="button" data-quiz-option="format">Формат</button>
+</div>
+<p class="trener-quiz__feedback" data-quiz-feedback aria-live="polite"></p>
+<details markdown="1"><summary>Разбор</summary><p>Сам учебный текст не передан. Нельзя требовать «используй только текст» и одновременно оставлять модель без него. Добавьте фрагмент после инструкции.</p></details>
+</section>
+
+<section class="trener-quiz" data-quiz data-answer="constraints">
+<h3>3. Что стоит уточнить?</h3>
+<pre><code>Составь 3 вопроса для самопроверки первокурсника по тексту ниже.
+Выведи нумерованным списком. Текст: «HTTP — протокол обмена
+сообщениями между клиентом и сервером».</code></pre>
+<div class="trener-quiz__options">
+<button class="btn" type="button" data-quiz-option="goal">Цель</button>
+<button class="btn" type="button" data-quiz-option="context">Контекст</button>
+<button class="btn" type="button" data-quiz-option="constraints">Ограничения</button>
+<button class="btn" type="button" data-quiz-option="format">Формат</button>
+</div>
+<p class="trener-quiz__feedback" data-quiz-feedback aria-live="polite"></p>
+<details markdown="1"><summary>Разбор</summary><p>Цель, аудитория, текст и формат видны. Не заданы границы: можно ли использовать знания вне фрагмента и показывать ли ответы. Добавьте: «Используй только текст. Не раскрывай ответы».</p></details>
+</section>
+
+<section class="trener-quiz" data-quiz data-answer="format">
+<h3>4. Какой критерий здесь не задан?</h3>
+<pre><code>Составь 3 вопроса для самопроверки первокурсника.
+Используй только текст: «HTTP — протокол обмена сообщениями
+между клиентом и сервером». Не раскрывай ответы.</code></pre>
+<div class="trener-quiz__options">
+<button class="btn" type="button" data-quiz-option="goal">Цель</button>
+<button class="btn" type="button" data-quiz-option="context">Контекст</button>
+<button class="btn" type="button" data-quiz-option="constraints">Ограничения</button>
+<button class="btn" type="button" data-quiz-option="format">Формат</button>
+</div>
+<p class="trener-quiz__feedback" data-quiz-feedback aria-live="polite"></p>
+<details markdown="1"><summary>Разбор</summary><p>Не указан вид результата. Модель может выдать вопросы абзацем, таблицей или вместе с пояснениями. Добавьте: «Выведи нумерованный список».</p></details>
+</section>
+
+<h2 id="trener">3. ИИ-тренажёр</h2>
+<p>Выберите роль и модель, подставьте пример или вставьте свой промпт. Тренажёр <strong>разбирает
+запрос, но не выполняет его</strong>: не пишет вопросы, задания и учебные тексты вместо вас.
+Переключатель роли меняет только этот урок и не затрагивает остальной курс.</p>
+<div class="note">
+<p class="note__title">Перед живой проверкой</p>
+<p>Текст уйдёт выбранной внешней модели через сервер сайта. Не вставляйте персональные и закрытые данные. ИИ может ошибаться. Результат служит подсказкой и не является оценкой.</p>
+</div>
+
+<form class="trener" id="prompt-trener" data-max-length="4000" novalidate>
+<fieldset class="trener__fieldset">
+<legend>Кто проверяет промпт</legend>
+<div class="trener__choices">
+<label><input type="radio" name="trener-role" value="student" checked> Студент</label>
+<label><input type="radio" name="trener-role" value="teacher"> Преподаватель</label>
+</div>
+</fieldset>
+<fieldset class="trener__fieldset">
+<legend>Модель для живой проверки</legend>
+<div class="trener__choices">
+<label><input type="radio" name="trener-model" value="alice" checked> Алиса</label>
+<label><input type="radio" name="trener-model" value="deepseek"> DeepSeek</label>
+</div>
+</fieldset>
+<p data-role-description></p>
+<div class="btn-row">
+<button class="btn" type="button" data-example="weak">Подставить слабый промпт</button>
+<button class="btn" type="button" data-example="strong">Подставить хороший промпт</button>
+</div>
+<label class="trener__label" for="trener-prompt">Ваш промпт</label>
+<textarea id="trener-prompt" name="prompt" rows="8" maxlength="4000" required aria-describedby="trener-counter trener-error"></textarea>
+<div class="trener__meta"><span id="trener-counter" data-counter>0 / 4000 знаков</span><span>Черновик хранится только на этой вкладке</span></div>
+<label class="trener__label" for="trener-demo-token">Код доступа к живому демо <span class="caption">(выдаёт ведущий)</span></label>
+<input class="trener__input" id="trener-demo-token" name="demo_token" type="password" autocomplete="off" data-demo-token>
+<p class="caption">Код не нужен для статического примера. Он не сохраняется и не является ключом модели.</p>
+<div class="btn-row">
+<button class="btn btn--primary" type="submit" data-live-check>Проверить</button>
+<button class="btn" type="button" data-static-check>Пример, не живая проверка</button>
+</div>
+<p class="trener__error" id="trener-error" data-error role="alert" hidden></p>
+<p class="trener__status" data-status aria-live="polite"></p>
+</form>
+<noscript><p class="note">Для тренажёра нужен JavaScript. Четыре упражнения выше и разборы к ним доступны без него.</p></noscript>
+<div class="trener__reports" data-reports aria-live="polite"></div>
+<div class="trener__reflection" data-reflection hidden>
+<label class="trener__label" for="trener-reflection">Что вы изменили и почему?</label>
+<textarea id="trener-reflection" rows="3" placeholder="Например: добавил учебный фрагмент, чтобы модель не выдумывала содержание"></textarea>
+<p class="caption">Ответ остаётся в этой вкладке и в модель не отправляется.</p>
+</div>
+<script src="/assets/prompt-trener.js?v=7a3a971b" defer></script>
+
+<h2 id="resultat">4. Как читать результат</h2>
+<ul>
+<li><strong>Достаточно</strong> — в промпте уже есть данные по критерию. Не нужно добавлять текст ради длины.</li>
+<li><strong>Уточнить</strong> — элемент назван, но неоднозначно или ему не хватает проверяемых деталей.</li>
+<li><strong>Отсутствует</strong> — без этого элемента модель вынуждена догадываться.</li>
+<li><strong>Одна рекомендация</strong> — сначала исправьте самый существенный пробел, затем проверьте снова.</li>
+<li><strong>Один вопрос</strong> — если не переданы обязательные исходные данные, добавьте их сами. Тренажёр
+  не должен выдумывать содержание.</li>
+</ul>
+<p>При повторной проверке новая версия оценивается заново по той же рубрике. Статус может стать
+лучше или хуже: неясная правка способна ухудшить исходный запрос. Оба отчёта остаются на
+странице, а проверенный текст можно раскрыть под каждым отчётом.</p>
+<h2 id="materialy">5. Что взять дальше</h2>
+<p>Промпты, которые пригодятся и студенту, и преподавателю:</p>
+<ul>
+<li><a href="/lekciya-1/#p-l1-proverka-otveta">проверить свой ответ</a> и
+  <a href="/lekciya-1/#p-l1-faktcheker">проверить утверждение фактчекером</a>;</li>
+<li><a href="/lekciya-1/#p-l1-konspekt">сделать краткий конспект</a>;</li>
+<li><a href="/lekciya-2/#p-l2-dialog-proverka">провести диалог-проверку решения</a>;</li>
+<li><a href="/lekciya-2/#p-l2-shest-shlyap">разобрать решение по шести шляпам</a>;</li>
+<li><a href="/lekciya-3/#p-l3-poisk-dlya-studenta">найти материалы и план задачи без готового текста</a>;</li>
+<li><a href="/lekciya-3/#p-l3-alternativnye-resheniya">сравнить своё решение с другими подходами</a>;</li>
+<li><a href="/bonus-illyustracii/#p-b2-shablon">составить картинку к слайду по формуле</a>.</li>
+</ul>
+<p>На странице <a href="/navyki/">«Навыки»</a> для совместной работы подходят «Шесть шляп мышления»,
+«Исследователь литературы», «Редактор ИИ-штампов» и «Иллюстратор лекций». Редактор применяйте
+к собственному черновику: переписывание готового ответа нейросети не заменяет вашу работу.
+Источники всегда открывайте и читайте сами.</p>
+<h2 id="praktika">Самостоятельная практика</h2>
+<ol>
+<li>Возьмите один свой промпт без персональных и закрытых данных.</li>
+<li>Проверьте его сначала сами по четырём критериям и запишите найденный пробел.</li>
+<li>Сравните свой разбор с ответом тренажёра. Отметьте совпадения и расхождения.</li>
+<li>Исправьте одну главную проблему и повторите проверку.</li>
+<li>Объясните вслух или в поле под отчётами: что изменилось и почему новая версия точнее.</li>
+</ol>
+<p>Результат — не «идеальный промпт», а конкретная правка, которую вы можете объяснить.</p>
+</article>
+</div>
+</div>
+</main>
+<footer class="foot">
+  <div class="wrap wrap--wide">
+    <nav class="foot__karta" aria-label="Карта сайта"><div class="foot__kolonka"><p class="foot__zag" id="podval-0">Уроки</p><ul aria-labelledby="podval-0"><li><a href="/lekciya-1/">Лекция 1. Как устроен ИИ</a></li><li><a href="/lekciya-2/">Лекция 2. Промпты и адаптация</a></li><li><a href="/lekciya-3/">Лекция 3. Агенты и проверка работ</a></li><li><a href="/bonus-navyki/">Бонус 1. Навыки</a></li><li><a href="/bonus-illyustracii/">Бонус 2. Нейроиллюстрации</a></li><li><a href="/bonus-trener/">Бонус 3. Проверка промпта</a></li></ul></div><div class="foot__kolonka"><p class="foot__zag" id="podval-1">Инструменты</p><ul aria-labelledby="podval-1"><li><a href="/promty/">Библиотека промптов</a></li><li><a href="/konstruktor/">Конструктор промптов</a></li><li><a href="/navyki/">Навыки для нейросетей</a></li><li><a href="/obrazcy/">Образцы текстов</a></li><li><a href="/slovar/">Словарь терминов</a></li></ul></div><div class="foot__kolonka"><p class="foot__zag" id="podval-2">Практика и самопроверка</p><ul aria-labelledby="podval-2"><li><a href="/praktika/">Самостоятельная практика</a></li><li><a href="/praktika/#nir">Свой отчёт о НИР</a></li><li><a href="/test/">Тест среднего уровня</a></li><li><a href="/test/prodvinutyj/">Тест повышенной сложности</a></li><li><a href="/lekciya-1/#samodiagnostika">Самодиагностика по Адизесу</a></li><li><a href="/praktika/#zachet">Как сдать зачёт</a></li></ul></div><div class="foot__kolonka"><p class="foot__zag" id="podval-3">О курсе</p><ul aria-labelledby="podval-3"><li><a href="/o-kurse/">Автор и программа</a></li><li><a href="/o-kurse/#ustanovit">Курс на телефоне и ноутбуке</a></li><li><a href="/o-kurse/#obratnaya-svyaz">Обратная связь</a></li><li><a href="/o-kurse/#licenzii">Заимствования и лицензии</a></li></ul></div></nav>
+
+    <div class="foot__niz">
+      <p>Курс повышения квалификации «ИИ в учебном процессе» · Новосибирский государственный университет</p>
+      <p>Автор курса — Олег Барбашин · разработка сайта и курса — <a href="https://github.com/Barbashin1970" class="ext" target="_blank" rel="noopener noreferrer" data-ryadom>github.com/Barbashin1970<span class="visually-hidden"> (откроется в новой вкладке)</span></a> · © 2025–2026 · сборка 2026-12-15</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

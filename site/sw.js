@@ -11,11 +11,12 @@
    удаляется, страницы сохраняются заново. */
 'use strict';
 
-const VERSIYA = 'f6ab4b308174';
+const VERSIYA = '191a21deadf3';
 const KESH = 'kurs-ii-' + VERSIYA;
 const PREDZAGRUZKA = [
   "/bonus-illyustracii/",
   "/bonus-navyki/",
+  "/bonus-trener/",
   "/",
   "/konstruktor/",
   "/lekciya-1/",
@@ -34,13 +35,15 @@ const PREDZAGRUZKA = [
   "/assets/ikonka-512.png?v=9e6bfab5",
   "/assets/ikonka-maskable-512.png?v=b4604543",
   "/assets/ikonka.svg?v=ea0e63b8",
+  "/assets/prompt-trener.js?v=7a3a971b",
   "/assets/qr-sajt-vtoroj.svg?v=bf7b664d",
   "/assets/qr-sajt.svg?v=27f0ac38",
-  "/assets/sajt.css?v=5d370b9b",
+  "/assets/sajt.css?v=36de1f98",
   "/assets/sajt.js?v=6acfa529",
   "/assets/servisy.js?v=7eafbabb",
   "/files/konspekt-bonus-illyustracii.docx?v=56df572d",
   "/files/konspekt-bonus-navyki.docx?v=911a9bcf",
+  "/files/konspekt-bonus-trener.docx?v=d75583e4",
   "/files/konspekt-lekciya-1.docx?v=18a4cd52",
   "/files/konspekt-lekciya-2.docx?v=af3a9e71",
   "/files/konspekt-lekciya-3.docx?v=6e564f48",

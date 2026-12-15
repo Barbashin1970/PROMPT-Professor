@@ -49,6 +49,7 @@ UROKI = [
     ("lekciya-3", "Лекция 3"),
     ("bonus-navyki", "Бонусный урок 1"),
     ("bonus-illyustracii", "Бонусный урок 2"),
+    ("bonus-trener", "Бонусный урок 3"),
 ]
 
 NAVYKI_RU = {
@@ -253,6 +254,7 @@ KRATKO_UROKOV = {
     "lekciya-3": "Агенты и проверка работ",
     "bonus-navyki": "Навыки",
     "bonus-illyustracii": "Нейроиллюстрации",
+    "bonus-trener": "Проверка промпта",
 }
 KARTA_SAJTA = [
     ("Инструменты", [("/promty/", "Библиотека промптов"), ("/konstruktor/", "Конструктор промптов"),
@@ -300,7 +302,7 @@ def stranica(title, description, soderzhimoe, tekushchij="", head_extra="", podv
     rezultat = SHABLON
     for klyuch, znachenie in zamenitel.items():
         rezultat = rezultat.replace(klyuch, znachenie)
-    return rezultat
+    return re.sub(r"^[ \t]+$", "", rezultat, flags=re.M)
 
 
 def zapisat(otnositelnyj_put, soderzhimoe):
@@ -325,6 +327,9 @@ def md_dlya_docx(tekst):
             kogda += f" {avtor[0]} — [{avtor[2]}]({avtor[1]})."
         return f"**Промпт: {p['title']}.**{kogda}\n\n```\n{p['telo']}\n```"
     tekst = BLOK_PROMPTA.sub(zamena, tekst)
+    tekst = re.sub(r"<pre><code>(.*?)</code></pre>",
+                   lambda m: "\n```\n" + html.unescape(m.group(1)) + "\n```\n", tekst, flags=re.S)
+    tekst = re.sub(r"<script\b.*?</script>", "", tekst, flags=re.S)
     tekst = re.sub(r"<details>\s*<summary>(.*?)</summary>", r"**\1**\n", tekst, flags=re.S)
     tekst = tekst.replace("</details>", "")
     tekst = re.sub(r"<!--.*?-->", "", tekst, flags=re.S)
@@ -731,7 +736,7 @@ def sobrat_glavnuyu(uroki, dannye, primer_prompta):
   <p class="kicker">Курс повышения квалификации · Новосибирский государственный университет</p>
   <p class="oblozhka__potok">{POTOK} · всё уже открыто</p>
   <h1>ИИ в учебном процессе</h1>
-  <p class="lead">Три лекции и два бонусных урока: как готовить материалы, проверять работы
+  <p class="lead">Три лекции и три бонусных урока: как готовить материалы, проверять работы
   и собирать своих помощников — на бесплатных нейросетях.</p>
   <div class="btn-row"><a class="btn btn--primary" href="/lekciya-1/">Начать с лекции 1</a>
   <a class="btn" href="/promty/">Библиотека промптов</a><a class="btn" href="/konstruktor/">Конструктор промптов</a></div>
