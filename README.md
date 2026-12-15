@@ -64,8 +64,10 @@ python3 tools/zapustit-trener.py   # http://127.0.0.1:8080/bonus-trener/
 ```
 
 Без всех трёх переменных живой endpoint отвечает 503, а урок и статический резерв продолжают
-работать. GitHub Pages API не выполняет. Vercel Preview с серверной функцией требует отдельной
-проверки и серверной защиты доступа; публичный платный endpoint не открываем.
+работать. GitHub Pages сам API не выполняет: при сборке Pages `tools/dlya-pages.py` направляет
+`prompt-trener.js` на production API Vercel. Сервер разрешает CORS только для
+`https://barbashin1970.github.io`; код демо проверяется на Vercel, а секреты задаются только в
+его Environment Variables. Защищённый SSO Preview для cross-origin вызовов не используется.
 
 Проверки тренажёра без обращения к внешней модели:
 

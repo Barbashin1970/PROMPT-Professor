@@ -185,15 +185,41 @@ class HttpTests(unittest.TestCase):
         os.environ.clear()
         os.environ.update(self.old_env)
 
-    def request(self, data):
+    def request_full(self, data, origin=None, method="POST"):
         connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=3)
-        body = json.dumps(data).encode("utf-8")
-        connection.request("POST", api.API_PATH, body=body, headers={"Content-Type": "application/json"})
+        body = json.dumps(data).encode("utf-8") if method == "POST" else None
+        headers = {"Content-Type": "application/json"}
+        if origin:
+            headers["Origin"] = origin
+        connection.request(method, api.API_PATH, body=body, headers=headers)
         response = connection.getresponse()
         raw = response.read()
-        result = (response.status, response.getheader("Cache-Control"), json.loads(raw))
+        result = (response.status, dict(response.getheaders()), json.loads(raw) if raw else None)
         connection.close()
         return result
+
+    def request(self, data):
+        status, headers, data = self.request_full(data)
+        return status, headers.get("Cache-Control"), data
+
+    def test_cors_preflight_and_post_from_pages(self):
+        origin = api.DEFAULT_ALLOWED_ORIGIN
+        status, headers, _ = self.request_full(None, origin, method="OPTIONS")
+        self.assertEqual(status, 204)
+        self.assertEqual(headers.get("Access-Control-Allow-Origin"), origin)
+        self.assertEqual(headers.get("Access-Control-Allow-Methods"), "POST, OPTIONS")
+        with patch.object(api, "call_yandex", return_value={**valid_model_response(), "model": "alice"}):
+            status, headers, data = self.request_full(payload(), origin)
+        self.assertEqual(status, 200)
+        self.assertEqual(headers.get("Access-Control-Allow-Origin"), origin)
+        self.assertEqual(headers.get("Vary"), "Origin")
+        self.assertEqual(data["model"], "alice")
+
+    def test_cors_rejects_other_origin(self):
+        status, headers, data = self.request_full(None, "https://example.com", method="OPTIONS")
+        self.assertEqual(status, 403)
+        self.assertNotIn("Access-Control-Allow-Origin", headers)
+        self.assertIn("error", data)
 
     def test_real_http_contract(self):
         with patch.object(api, "call_yandex", return_value={**valid_model_response(), "model": "alice"}) as call:

@@ -21,6 +21,7 @@ from pathlib import Path
 
 KOREN = Path(__file__).resolve().parent.parent
 SITE = KOREN / "site"
+PROMPT_TRENER_API = "https://ai-in-the-education.vercel.app/api/proverit-prompt/"
 ATRIBUT = re.compile(r'\b(href|src|srcset|action|poster)="([^"]*)"')
 # строка в скрипте, похожая на адрес сайта: '/praktika/', "/lekciya-1/#…", '/sw.js'.
 # Одиночная '/' сюда не попадает намеренно: в конструкторе это символ base64, не адрес.
@@ -77,8 +78,16 @@ def main():
         fajl.write_text(v_html(fajl.read_text(encoding="utf-8"), osnova), encoding="utf-8")
         stranic += 1
     for fajl in vyhod.rglob("*.js"):
-        tekst = v_js(fajl.read_text(encoding="utf-8"), osnova)
         otn = fajl.relative_to(vyhod).as_posix()
+        tekst = fajl.read_text(encoding="utf-8")
+        if otn == "assets/prompt-trener.js":
+            tekst = zamenit_rovno_raz(
+                tekst,
+                "const API_URL = '/api/proverit-prompt/';",
+                f"const API_URL = '{PROMPT_TRENER_API}';",
+                otn,
+            )
+        tekst = v_js(tekst, osnova)
         if otn == "sw.js":
             # список сохранения — целиком, вместе с главной "/"; ссылка «На главную» на странице «Нет связи»
             m = re.search(r"const PREDZAGRUZKA = (\[.*?\]);", tekst, re.S)

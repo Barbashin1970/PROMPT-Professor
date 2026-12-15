@@ -5,6 +5,8 @@
   'use strict';
 
   const MAX_LENGTH = 4000;
+  const API_URL = '/api/proverit-prompt/';
+  const PRODUCTION_LESSON_URL = 'https://ai-in-the-education.vercel.app/bonus-trener/';
   const KRITERII = [
     ['goal', 'Цель'],
     ['context', 'Контекст'],
@@ -145,8 +147,16 @@
       counter.textContent = `${textarea.value.length} / ${MAX_LENGTH} знаков`;
     }
 
-    function showError(message) {
-      errorNode.textContent = message;
+    function showError(message, productionAlternative) {
+      errorNode.replaceChildren(document.createTextNode(message));
+      if (message && productionAlternative) {
+        errorNode.appendChild(document.createTextNode(' '));
+        const link = element('a', '', PRODUCTION_LESSON_URL);
+        link.href = PRODUCTION_LESSON_URL;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        errorNode.appendChild(link);
+      }
       errorNode.hidden = !message;
     }
 
@@ -195,7 +205,7 @@
       const controller = new AbortController();
       const timer = setTimeout(function () { controller.abort(); }, 35000);
       try {
-        const response = await fetch('/api/proverit-prompt', {
+        const response = await fetch(API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
@@ -206,7 +216,9 @@
         try {
           data = await response.json();
         } catch (e) {
-          throw new Error('Сервер проверки вернул не JSON. На этом адресе живой API недоступен; используйте локальный сервер или статический пример.');
+          const error = new Error('Сервер проверки вернул не JSON. На этом адресе живой API недоступен. Используйте локальный сервер, статический пример или второй ресурс:');
+          error.productionAlternative = true;
+          throw error;
         }
         if (!response.ok) throw new Error(data.error || `Ошибка проверки: HTTP ${response.status}.`);
         return data;
@@ -247,7 +259,7 @@
           ? 'Показан пример, не живая проверка.'
           : 'Живая проверка завершена. Сверьте её со своим разбором.';
       } catch (error) {
-        showError(error.message || 'Проверка не удалась. Черновик сохранён.');
+        showError(error.message || 'Проверка не удалась. Черновик сохранён.', error.productionAlternative);
         statusNode.textContent = 'Черновик сохранён, можно повторить проверку.';
       } finally {
         liveButton.disabled = false;
@@ -276,7 +288,7 @@
     updateCounter();
   }
 
-  const api = { MAX_LENGTH, KRITERII, STATUSY, MODELI, ROLI, proveritVvod, normalizovatOtchet, primerProverki, init };
+  const api = { MAX_LENGTH, API_URL, PRODUCTION_LESSON_URL, KRITERII, STATUSY, MODELI, ROLI, proveritVvod, normalizovatOtchet, primerProverki, init };
   global.PromptTrener = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof document !== 'undefined') {

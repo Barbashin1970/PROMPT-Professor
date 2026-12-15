@@ -20,6 +20,7 @@ UPSTREAM_TIMEOUT_SECONDS = 30
 MAX_OUTPUT_TOKENS = 800
 RATE_LIMIT_PER_MINUTE = 6
 YANDEX_BASE_URL = "https://ai.api.cloud.yandex.net/v1"
+DEFAULT_ALLOWED_ORIGIN = "https://barbashin1970.github.io"
 MODELS = {
     "alice": "aliceai-llm-flash/latest",
     "deepseek": "deepseek-v4.1-flash/latest",
@@ -227,6 +228,10 @@ def process_payload(data: object, environ: dict[str, str], client_key: str = "lo
     return call_yandex(payload, environ, transport)
 
 
+def allowed_origin() -> str:
+    return os.environ.get("PROMPT_TRENER_ALLOWED_ORIGIN") or DEFAULT_ALLOWED_ORIGIN
+
+
 class handler(SimpleHTTPRequestHandler):
     def _send_json(self, status: int, data: dict) -> None:
         body = json.dumps(data, ensure_ascii=False).encode("utf-8")
@@ -235,8 +240,28 @@ class handler(SimpleHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Vary", "Origin")
+        if self.headers.get("Origin") == allowed_origin():
+            self.send_header("Access-Control-Allow-Origin", allowed_origin())
         self.end_headers()
         self.wfile.write(body)
+
+    def do_OPTIONS(self) -> None:
+        if self.path.rstrip("/") != API_PATH:
+            self._send_json(404, {"error": "Неизвестный адрес API."})
+            return
+        if self.headers.get("Origin") != allowed_origin():
+            self._send_json(403, {"error": "Origin не разрешён."})
+            return
+        self.send_response(204)
+        self.send_header("Content-Length", "0")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Vary", "Origin")
+        self.send_header("Access-Control-Allow-Origin", allowed_origin())
+        self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Max-Age", "600")
+        self.end_headers()
 
     def do_POST(self) -> None:
         if self.path.rstrip("/") != API_PATH:

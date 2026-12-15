@@ -30,5 +30,7 @@ check(() => assert.equal(teacher.advice.kind, 'question'));
 
 check(() => assert.throws(() => t.normalizovatOtchet({ criteria: {} }, 'alice'), /некорректный отчёт/));
 check(() => assert.equal(t.normalizovatOtchet(strong, 'deepseek').model, 'deepseek'));
+check(() => assert.equal(t.API_URL, '/api/proverit-prompt/'));
+check(() => assert.match(t.PRODUCTION_LESSON_URL, /^https:\/\/ai-in-the-education\.vercel\.app\/bonus-trener\/$/));
 
 console.log(`Логика тренажёра: ${checks} проверок, расхождений нет.`);
