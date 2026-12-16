@@ -78,6 +78,15 @@ python3 tools/proverit-trener.py
 PROMPT_PROFESSOR_PLAYWRIGHT=/полный/путь/к/playwright node tools/proverit-trener-brauzerom.js
 ```
 
+Живой аудит 18 содержательных шаблонов конструктора на двух моделях — 36 платных вызовов.
+Нужен локальный `.env`; результаты сохраняются после каждого вызова и позволяют возобновить прогон:
+
+```bash
+node tools/sobrat-proverku-konstruktora.js --dry-run  # набор и длина без вызовов
+python3 tools/proverit-konstruktor-zhivim.py --limit 36
+python3 tools/sobrat-statistiku-konstruktora.py      # Markdown-статистика по JSON
+```
+
 Поправили вопросы теста (`content/test-voprosy.js`) — пересоберите и то, что собирается
 из них вне сайта; сторож напомнит, если забыли:
 

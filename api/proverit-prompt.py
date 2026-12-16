@@ -48,6 +48,9 @@ SYSTEM_PROMPT = """Ты — учебный тренажёр качества п�
 Дай каждому статусу одно короткое обоснование по тексту промпта.
 
 Если есть существенный пробел, дай ровно одну приоритетную рекомендацию. Если задача невыполнима без входных данных, вместо рекомендации задай один вопрос о недостающих данных. Никогда не выдумывай отсутствующие фрагменты и не навязывай правку хорошему промпту: тогда advice = null. Не предлагай одновременно рекомендацию и вопрос. Не сравнивай с прежними версиями и не обещай улучшение.
+Не добавляй собственные требования к задаче. Не требуй раскрывать темы шире переданного исходника, указывать необязательные детали или усложнять запрос, если его уже можно выполнить. Наличие дополнительных возможных уточнений само по себе не является пробелом. Оценивай выполнимость запроса как есть.
+
+Добавь поле comment: 1–2 естественных предложения по-русски именно об этом запросе. Отметь его главную сильную сторону или ключевой пробел своими словами, обращаясь к конкретным деталям. Без приветствия, Markdown, шаблонных фраз «ваш промпт хороший» и повтора всей рубрики.
 
 Верни только JSON без Markdown и пояснений вокруг него:
 {
@@ -57,7 +60,8 @@ SYSTEM_PROMPT = """Ты — учебный тренажёр качества п�
     "constraints": {"status": "enough|clarify|missing", "reason": "строка"},
     "format": {"status": "enough|clarify|missing", "reason": "строка"}
   },
-  "advice": null
+  "advice": null,
+  "comment": "1–2 предложения о конкретном запросе"
 }
 Либо "advice": {"kind": "recommendation", "text": "одна рекомендация"}
 Либо "advice": {"kind": "question", "text": "один вопрос"}."""
@@ -127,7 +131,7 @@ def extract_json(raw: str) -> object:
 
 
 def validate_report(data: object, model: str) -> dict:
-    if not isinstance(data, dict) or set(data) != {"criteria", "advice"}:
+    if not isinstance(data, dict) or set(data) != {"criteria", "advice", "comment"}:
         raise ApiError(502, "Модель вернула отчёт не по схеме.")
     raw_criteria = data["criteria"]
     if not isinstance(raw_criteria, dict) or set(raw_criteria) != set(CRITERIA):
@@ -154,7 +158,10 @@ def validate_report(data: object, model: str) -> dict:
         if not text or len(text) > 500:
             raise ApiError(502, "Рекомендация пустая или слишком длинная.")
         advice = {"kind": raw_advice["kind"], "text": text}
-    return {"criteria": criteria, "advice": advice, "model": model}
+    comment = data["comment"]
+    if not isinstance(comment, str) or not comment.strip() or len(comment.strip()) > 400:
+        raise ApiError(502, "Комментарий модели пустой или слишком длинный.")
+    return {"criteria": criteria, "advice": advice, "comment": comment.strip(), "model": model}
 
 
 def call_yandex(payload: dict[str, str], environ: dict[str, str], transport=urlrequest.urlopen) -> dict:

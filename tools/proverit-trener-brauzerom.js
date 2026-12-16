@@ -43,6 +43,8 @@ async function runBrowser(engine, name) {
   await page.goto(`${base}/bonus-trener/`, { waitUntil: 'domcontentloaded' });
   check((await page.title()).includes('Как проверить и улучшить промпт'), 'заголовок урока');
   check(await page.locator('[data-quiz]').count() === 4, 'четыре статических задания');
+  check(await page.locator('#audit').count() === 1, 'результаты аудита конструктора');
+  check(await page.locator('#arhitektura').count() === 1, 'раздел архитектуры для защиты');
 
   await page.locator('[data-quiz]').first().locator('[data-quiz-option="goal"]').click();
   check((await page.locator('[data-quiz-feedback]').first().textContent()).includes('Верно'), 'статическая проверка ответа');
@@ -51,6 +53,8 @@ async function runBrowser(engine, name) {
   await page.getByRole('button', { name: 'Пример, не живая проверка' }).click();
   check(await page.locator('.trener__report').count() === 1, 'первый отчёт');
   check((await page.locator('.trener__report').first().textContent()).includes('Пример, не живая проверка'), 'подпись заглушки');
+  check((await page.locator('.trener__report').first().textContent()).includes('Пока слово «тест»'), 'комментарий к конкретному запросу');
+  check(await page.locator('.trener__avatar').first().textContent() === 'А', 'визуальный признак модели');
 
   await page.getByRole('button', { name: 'Подставить хороший промпт' }).click();
   await page.getByRole('button', { name: 'Пример, не живая проверка' }).click();

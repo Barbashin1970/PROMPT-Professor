@@ -57,7 +57,8 @@
       }
       advice = { kind: data.advice.kind, text: data.advice.text.trim() };
     }
-    return { criteria, advice, model: MODELI[model] ? model : data.model };
+    const comment = typeof data.comment === 'string' ? data.comment.trim() : '';
+    return { criteria, advice, comment, model: MODELI[model] ? model : data.model };
   }
 
   function primerProverki(role, prompt, model) {
@@ -70,7 +71,8 @@
           constraints: { status: 'enough', reason: 'Заданы границы использования материала и запрет раскрывать лишнее.' },
           format: { status: 'enough', reason: 'Формат результата можно проверить.' }
         },
-        advice: null
+        advice: null,
+        comment: 'В запросе уже сошлись аудитория, учебный фрагмент и понятный формат — здесь можно сравнить ответ модели со своим разбором без дополнительных правок.'
       }, model);
     }
     if (role === 'teacher') {
@@ -81,7 +83,8 @@
           constraints: { status: 'enough', reason: 'Есть требование использовать только фрагмент.' },
           format: { status: 'enough', reason: 'Запрошена таблица.' }
         },
-        advice: { kind: 'question', text: 'Добавьте фрагмент статьи, на основе которого нужно подготовить задание?' }
+        advice: { kind: 'question', text: 'Добавьте фрагмент статьи, на основе которого нужно подготовить задание?' },
+        comment: 'Структура будущего ответа задана, но ссылка на приложённый фрагмент сейчас ведёт в пустоту: именно его нужно добавить первым.'
       }, model);
     }
     return normalizovatOtchet({
@@ -91,7 +94,8 @@
         constraints: { status: 'missing', reason: 'Не заданы источник, число вопросов и запрет раскрывать ответы.' },
         format: { status: 'missing', reason: 'Не указан вид результата.' }
       },
-      advice: { kind: 'recommendation', text: 'Добавьте учебный фрагмент и аудиторию, затем задайте число вопросов и формат списка.' }
+      advice: { kind: 'recommendation', text: 'Добавьте учебный фрагмент и аудиторию, затем задайте число вопросов и формат списка.' },
+      comment: 'Пока слово «тест» не объясняет, что именно вы хотите проверить. Начнём с учебного фрагмента и аудитории — они дадут запросу опору.'
     }, model);
   }
 
@@ -168,10 +172,20 @@
       reportsNode.replaceChildren();
       reports.forEach(function (report, index) {
         const card = element('article', 'trener__report');
-        const mode = report.mode === 'live' ? 'Живая проверка' : 'Пример, не живая проверка';
-        card.appendChild(element('h3', 'trener__report-title', `Проверка ${index + 1}`));
+        const mode = report.mode === 'live' ? 'Живая проверка · языковая модель' : 'Пример, не живая проверка';
+        const head = element('div', 'trener__report-head');
+        head.appendChild(element('span', 'trener__avatar', report.model === 'alice' ? 'А' : 'DS'));
+        head.appendChild(element('h3', 'trener__report-title', `Проверка ${index + 1}`));
+        card.appendChild(head);
+        const duration = report.durationMs ? ` · ${(report.durationMs / 1000).toFixed(1)} с` : '';
         card.appendChild(element('p', 'trener__report-meta',
-          `${mode} · ${MODELI[report.model]} · ${ROLI[report.role].label}`));
+          `${mode} · ${MODELI[report.model]} · ${ROLI[report.role].label}${duration}`));
+        if (report.data.comment) {
+          const comment = element('p', 'trener__comment');
+          comment.appendChild(element('strong', '', `${MODELI[report.model]}: `));
+          comment.appendChild(document.createTextNode(report.data.comment));
+          card.appendChild(comment);
+        }
         const grid = element('div', 'trener__criteria');
         for (const [key, label] of KRITERII) {
           const item = report.data.criteria[key];
@@ -246,22 +260,34 @@
       }
       const role = selected('trener-role');
       const model = selected('trener-model');
+      const started = performance.now();
+      let progressTimer = 0;
       liveButton.disabled = true;
       staticButton.disabled = true;
-      statusNode.textContent = isStatic ? 'Готовим явно подписанный пример…' : 'Проверяем промпт выбранной моделью…';
+      statusNode.textContent = isStatic
+        ? 'Готовим явно подписанный пример…'
+        : `${MODELI[model]} анализирует ваш запрос… 0 с`;
+      if (!isStatic) {
+        progressTimer = setInterval(function () {
+          const seconds = Math.floor((performance.now() - started) / 1000);
+          statusNode.textContent = `${MODELI[model]} анализирует ваш запрос… ${seconds} с`;
+        }, 1000);
+      }
       try {
         const raw = isStatic
           ? primerProverki(role, prompt, model)
           : await liveCheck({ role, model, prompt, demo_token: root.querySelector('[data-demo-token]').value });
-        reports.push({ prompt, role, model, data: normalizovatOtchet(raw, model), mode: isStatic ? 'example' : 'live' });
+        const durationMs = isStatic ? null : Math.round(performance.now() - started);
+        reports.push({ prompt, role, model, data: normalizovatOtchet(raw, model), mode: isStatic ? 'example' : 'live', durationMs });
         renderReports();
         statusNode.textContent = isStatic
           ? 'Показан пример, не живая проверка.'
-          : 'Живая проверка завершена. Сверьте её со своим разбором.';
+          : `Разбор ${MODELI[model]} готов за ${(durationMs / 1000).toFixed(1)} с. Сверьте ответ со своим разбором.`;
       } catch (error) {
         showError(error.message || 'Проверка не удалась. Черновик сохранён.', error.productionAlternative);
         statusNode.textContent = 'Черновик сохранён, можно повторить проверку.';
       } finally {
+        clearInterval(progressTimer);
         liveButton.disabled = false;
         staticButton.disabled = false;
       }

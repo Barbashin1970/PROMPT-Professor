@@ -30,6 +30,7 @@ def valid_model_response():
             "format": {"status": "enough", "reason": "Формат указан."},
         },
         "advice": None,
+        "comment": "Запрос конкретен: виден результат и учебный контекст.",
     }
 
 
@@ -266,7 +267,8 @@ class LessonArtifactTests(unittest.TestCase):
         self.assertIn("Составь 5 вопросов для самопроверки по учебному тексту.", text)
         self.assertIn("Составь 3 вопроса для самопроверки первокурсника по тексту ниже.", text)
         self.assertIn("Составь 3 вопроса для самопроверки первокурсника.", text)
-        self.assertNotIn("prompt-trener.js", text)
+        self.assertNotIn("const API_URL", text)
+        self.assertNotIn("<script", text)
 
 
 if __name__ == "__main__":
