@@ -43,6 +43,9 @@ async function runBrowser(engine, name) {
   await page.goto(`${base}/bonus-trener/`, { waitUntil: 'domcontentloaded' });
   check((await page.title()).includes('Как проверить и улучшить промпт'), 'заголовок урока');
   check(await page.locator('[data-quiz]').count() === 4, 'четыре статических задания');
+  check(await page.locator('#chat-agent').count() === 1, 'второй подход — тренер в обычном чате');
+  check(await page.locator('#p-b3-chat-prompt-trener [data-kopirovat]').count() === 1, 'копирование системного промпта как у Адизеса');
+  check((await page.locator('#p-b3-chat-prompt-trener').textContent()).includes('Здравствуйте! Я — тренер по промптингу.'), 'точная первая реплика чат-тренера');
   check(await page.locator('#audit').count() === 1, 'результаты аудита конструктора');
   check(await page.locator('#arhitektura').count() === 1, 'раздел архитектуры для защиты');
 
